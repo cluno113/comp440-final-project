@@ -1,0 +1,6 @@
+streamlit>=1.32
+anthropic
+pandas
+numpy
+plotly
+python-dotenv
