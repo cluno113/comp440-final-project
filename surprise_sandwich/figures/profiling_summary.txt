@@ -1,0 +1,6 @@
+raters: 4, ratings per rater: 368
+Claude vs employee average: Spearman 0.784, MAE 0.425 (0-3 scale)
+employee vs employee (avg pair): Spearman 0.519
+leave-one-out (held-out employee / Claude vs the other employees): 0.50/0.77, 0.66/0.75, 0.65/0.79, 0.71/0.74
+mean score: Claude 0.832, employees 0.675
+per-dimension bias (Claude - employees): salty +0.10, sweet -0.18, acidic +0.10, spicy +0.18, umami +0.18, fatty +0.60, crunchy +0.08, creamy +0.18
