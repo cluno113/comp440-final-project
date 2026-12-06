@@ -38,6 +38,50 @@ Run `python scripts/profiling_analysis.py "path/to/responses.csv"` to regenerate
 ![Agreement and bias by dimension](figures/2_by_dimension.png)
 ![Claude minus employees, per ingredient](figures/3_difference_heatmap.png)
 
+## Results: flavor map (ingredient "land cover")
+Run `python scripts/flavor_map.py "path/to/responses.csv"` (employee scores) or `python scripts/flavor_map.py` (Claude's scores).
+
+We borrow the method remote sensing uses to classify land cover. Each ingredient is a "pixel," and its 8 flavor scores are its "spectral bands." K-means groups the ingredients into 4 flavor classes, and PCA flattens the 8 flavors onto a 2D "flavor plane." The shaded background works like a classified land-cover map, and the compass shows which way each flavor pulls.
+
+| Employee classes | Claude classes |
+|---|---|
+| **umami + fatty (23):** meats, all cheeses, mayo, butter, avocado | **umami + fatty (16):** meats and hard cheeses |
+| | **fatty + creamy (10):** soft cheeses, mayo, butter, avocado, egg |
+| **acidic + salty (9):** mustards, harissa, sriracha, pickled onion, giardiniera, chèvre | |
+| **crunchy (9):** breads and greens | **crunchy + spicy (15):** breads, greens, mustards, hot sauces, pickles |
+| **sweet + acidic (5):** jams, honey, chutney, quince | **sweet + acidic (5):** same 5 |
+
+Both agree on the sweet and crunchy groups. Employees put creamy and savory items in one group but give the sharp condiments their own. Claude does the reverse. Bacon is an outlier in both because it's the only item that is crunchy, fatty and umami at once.
+
+![Flavor map, employee scores](figures/4_flavor_map_employees.png)
+![Flavor map, Claude scores](figures/4_flavor_map_claude.png)
+![Flavor signatures, employee scores](figures/5_flavor_signatures_employees.png)
+
+## Results: flavor-matched sandwiches from the preference survey (no AI)
+Run `python scripts/recommend_from_survey.py "path/to/responses.csv"` (employee scores) or with no argument (Claude's scores). It reads `data/sandwich_preference.csv`.
+
+How it builds each person's sandwich:
+1. **Taste target:** average the 0–3 flavor ratings the person gave their 3 favorite sandwiches.
+2. **Likes and dislikes:** find Cheese Shop ingredients named in their favorites or in "Likes and dislikes." Up to 2 familiar ingredients get a small bonus, which is smaller for more adventurous people. Ingredients they say they love get a bigger bonus. Anything in a "hate" sentence is excluded, and "too spicy" limits the sandwich's spicy score to 1.
+3. **Search:** score every sandwich with exactly 1 bread, 1 protein, 1 cheese, 1 condiment and 1 produce (2 × 12 × 8 × 14 × 10 = 26,880 sandwiches). A sandwich's profile is the highest score among its ingredients on each flavor, the same way `generator.py` does it.
+4. **Score:** closeness to the taste target (1 − mean gap ÷ 3) plus the familiarity bonus. The script keeps the top 3, each differing from the others by at least 2 ingredients.
+
+Top picks using the employees' ingredient scores:
+
+| Person | Bread | Protein | Cheese | Condiment | Produce | Closeness |
+|---|---|---|---|---|---|---|
+| Shaylee | ciabatta | soppressata | comté | mayonnaise | arugula | 0.91 |
+| Claire | baguette | soppressata | mozzarella | dijon mustard | avocado | 0.92 |
+| Dino | baguette | soppressata | sharp cheddar | olive oil | cucumber | 0.93 |
+| Oscar | ciabatta | roast beef | manchego | mayonnaise | greens | 0.81 |
+
+- Soppressata tops 3 of the 4 sandwiches because employees rated it high on salty, umami and fatty at once.
+- With Claude's ingredient scores, the proteins shift to house smoked ham or prosciutto, and tomato-garlic confit shows up often. Which scores you use changes the recommendation.
+- Matching flavor scores isn't the same as making a good sandwich. This method has no sense of which ingredients go well together, which is what we compare against Claude and the employees.
+- Bread limits the fit. Oscar's favorites have almost no crunch, but both breads are crunchy.
+
+![Flavor-matched sandwiches](figures/6_survey_sandwiches_employees.png)
+
 ## Files
 | File | What it is |
 |---|---|
@@ -46,7 +90,10 @@ Run `python scripts/profiling_analysis.py "path/to/responses.csv"` to regenerate
 | `prompts/surprise_v1.txt` | The sandwich-maker prompt (versioned) |
 | `data/ingredients_claude.csv` | Claude's 0–3 flavor scores for the 46 ingredients |
 | `data/menu_sandwiches.csv` | Staff-designed menu sandwiches |
+| `data/sandwich_preference.csv` | Preference survey: each person's 3 favorite sandwiches with flavor ratings, likes and dislikes, and adventurousness |
 | `scripts/process_expert_form.py` | Google Form responses → expert data files |
 | `scripts/profiling_analysis.py` | Claude vs. employee flavor scores → charts and summary in `figures/` |
+| `scripts/flavor_map.py` | Flavor map: PCA "flavor plane" + k-means flavor classes (remote-sensing style), for employee or Claude scores |
+| `scripts/recommend_from_survey.py` | Flavor-matched sandwich (no AI) for each `sandwich_preference.csv` respondent, one bread, protein, cheese, condiment and produce each (26,880 combos) |
 | `figures/` | Analysis charts (PNG + SVG) and `profiling_summary.txt` |
 | `outputs/*.csv` | Logged results (gitignored) |
