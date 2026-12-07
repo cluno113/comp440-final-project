@@ -1,33 +1,150 @@
 """Surprise Sandwich: Claude vs. Cheese Shop experts.  Run with:  streamlit run app.py"""
 import json
 import random
+import re
 from datetime import date
 
 import plotly.graph_objects as go
 import streamlit as st
 
 import generator as g
+import sprites
 
-st.set_page_config(page_title="Surprise Sandwich", page_icon="🥪", layout="centered")
+sprites.set_categories(g.load_ingredients("claude"))
+st.set_page_config(page_title="Surprise Sandwich", page_icon=sprites.icon_image("ciabatta"), layout="centered")
 
+# Look and feel copied from web/prototype.html: deli-tile floor, ink-bordered pixel panels with hard shadows,
+# Press Start 2P for headings and Pixelify Sans for text. Colors also set in .streamlit/config.toml.
+INK, PANEL, PANEL_2, TILE_2, MUTED = "#2b2140", "#fffdf6", "#f3efe2", "#bcdcc9", "#6b6180"
+MUSTARD, KETCHUP, PICKLE, CLAUDE = "#f2b632", "#e0533d", "#4f9a45", "#d97757"
 st.markdown("""
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;600;700&display=swap">
 <style>
-.stApp { background: #FAF7F0; }
-h1, h2, h3 { color: #1F5C3A; }
-.card { background: white; border-radius: 16px; padding: 18px 20px; margin-bottom: 12px;
-        border: 1px solid #E8E1D2; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
-.card h4 { margin: 0 0 6px 0; color: #2E7D4F; }
-.tag { display: inline-block; background: #EEF5F0; color: #1F5C3A; border-radius: 999px;
-       padding: 2px 10px; margin: 2px 4px 2px 0; font-size: 0.9em; }
-.muted { color: #7A7363; font-size: 0.9em; }
-div.stButton > button { background: #2E7D4F; color: white; border-radius: 12px; border: 0; }
-div.stButton > button:hover { background: #1F5C3A; color: white; }
+:root {
+  --tile: #cfe6d8; --tile-2: #bcdcc9; --ink: #2b2140; --panel: #fffdf6; --panel-2: #f3efe2;
+  --mustard: #f2b632; --ketchup: #e0533d; --pickle: #4f9a45; --muted: #6b6180; --claude: #d97757;
+  --display: "Press Start 2P", ui-monospace, Menlo, monospace;
+  --body: "Pixelify Sans", ui-monospace, Menlo, monospace;
+}
+/* floor + one centered panel */
+.stApp { background: var(--tile) repeating-conic-gradient(var(--tile-2) 0 25%, var(--tile) 0 50%) 0 0 / 48px 48px; color: var(--ink); }
+[data-testid="stHeader"] { background: transparent; }
+[data-testid="stMainBlockContainer"], .block-container {
+  background: var(--panel); border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink);
+  padding: 28px 28px 36px !important; margin-top: 48px; margin-bottom: 48px; max-width: 860px; }
+/* type */
+.stApp, .stApp p, .stApp li, .stApp label, .stApp input, .stApp textarea, .stApp button,
+[data-testid="stMarkdownContainer"], [data-testid="stCaptionContainer"], [data-baseweb="select"] {
+  font-family: var(--body) !important; color: var(--ink); }
+.stApp p, .stApp li, [data-testid="stMarkdownContainer"] { font-size: 17px; line-height: 1.45; }
+.stApp h1, .stApp h2, .stApp h3, .stApp h4 {
+  font-family: var(--display) !important; font-weight: 400 !important; color: var(--ink) !important;
+  letter-spacing: 0.02em; line-height: 1.6 !important; }
+.stApp h1 { font-size: 22px !important; }
+.stApp h2 { font-size: 15px !important; }
+.stApp h3 { font-size: 12px !important; }
+.stApp h4 { font-size: 11px !important; }
+[data-testid="stCaptionContainer"], .muted { color: var(--muted) !important; font-size: 15px; }
+/* tabs look like the prototype's nav */
+.stTabs [data-baseweb="tab-list"] { gap: 10px; border: 0; }
+.stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] { display: none; }
+.stTabs [data-baseweb="tab"] { font-family: var(--display) !important; font-size: 10px; color: var(--ink);
+  padding: 10px 12px; height: auto; border: 3px solid var(--ink); background: var(--panel); box-shadow: 3px 3px 0 var(--ink); }
+.stTabs [data-baseweb="tab"] p { font-family: var(--display) !important; font-size: 10px; }
+.stTabs [aria-selected="true"] { background: var(--mustard); }
+/* buttons */
+.stButton button, [data-testid="stFormSubmitButton"] button {
+  font-family: var(--display) !important; color: var(--ink) !important; background: var(--mustard) !important;
+  border: 3px solid var(--ink) !important; border-radius: 0 !important; box-shadow: 4px 4px 0 var(--ink); padding: 12px 16px; }
+.stButton button p, [data-testid="stFormSubmitButton"] button p { font-family: var(--display) !important; font-size: 11px; }
+.stButton button:hover, [data-testid="stFormSubmitButton"] button:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--ink); }
+.stButton button:active, [data-testid="stFormSubmitButton"] button:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+/* inputs, forms, expanders, metrics, alerts: square ink borders */
+[data-baseweb="input"], [data-baseweb="textarea"], [data-baseweb="select"] > div, [data-testid="stDateInput"] [data-baseweb="input"] {
+  border: 3px solid var(--ink) !important; border-radius: 0 !important; background: var(--panel) !important; }
+[data-testid="stForm"], [data-testid="stExpander"] details, [data-testid="stFileUploaderDropzone"] {
+  border: 3px solid var(--ink) !important; border-radius: 0 !important; background: var(--panel-2); }
+[data-testid="stMetric"] { background: var(--panel-2); border: 3px solid var(--ink); padding: 12px 14px; }
+[data-testid="stMetricLabel"] p { font-size: 15px; color: var(--muted) !important; }
+[data-testid="stMetricValue"] { font-family: var(--display) !important; font-size: 20px; color: var(--ink); }
+[data-testid="stAlert"] > div { border: 3px solid var(--ink); border-radius: 0; color: var(--ink); }
+[data-baseweb="tag"] { background: var(--mustard) !important; border: 2px solid var(--ink); border-radius: 0 !important; }
+[data-baseweb="tag"] span { color: var(--ink) !important; font-family: var(--body); }
+hr { border-color: var(--ink) !important; border-top-width: 3px !important; }
+/* sandwich cards + ingredient chips */
+.card { background: var(--panel); border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 16px 18px; margin: 4px 6px 16px 0; }
+.card h4 { margin: 0 0 8px 0; }
+.card p { margin: 6px 0 0; }
+.tag { display: inline-block; background: var(--panel-2); color: var(--ink); border: 2px solid var(--ink);
+       padding: 2px 8px; margin: 3px 4px 3px 0; font-size: 15px; }
+.tag.bread { background: #f1d9a8; } .tag.protein { background: #f6c9c0; } .tag.cheese { background: #fbe7a6; }
+.tag.condiment { background: #f7d2b2; } .tag.produce { background: #cfe8c3; }
+.hero-sub { color: var(--muted); font-size: 16px; }
+/* build -> rate -> shape flow (same pieces as the prototype) */
+.stages { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 4px 0 14px; }
+.stage { font-family: var(--display); font-size: 8px; line-height: 1.6; padding: 8px; border: 3px solid var(--ink);
+         background: var(--panel-2); color: var(--muted); }
+.stage.on { background: var(--mustard); color: var(--ink); }
+.stage.done { background: var(--pickle); color: var(--panel); }
+[data-testid="stButtonGroup"] button { font-family: var(--body) !important; border: 3px solid var(--ink) !important;
+  border-radius: 0 !important; background: var(--panel) !important; color: var(--ink) !important; }
+[data-testid="stButtonGroup"] button p { font-size: 15px; }
+[data-testid="stButtonGroup"] button[kind="pillsActive"], [data-testid="stBaseButton-pillsActive"] {
+  background: var(--mustard) !important; box-shadow: inset 0 0 0 2px var(--panel); }
+.plate { background: var(--panel-2); border: 4px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 14px; margin-bottom: 14px; }
+.picklist { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 4px; }
+.picklist li { display: flex; justify-content: space-between; gap: 8px; border-bottom: 2px dotted var(--tile-2); font-size: 15px; }
+.picklist li span:first-child { color: var(--muted); }
+.picklist li span:last-child { text-align: right; }
+.spread { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.pips { display: flex; gap: 6px; }
+.pip { width: 16px; height: 16px; border: 3px solid var(--ink); background: var(--panel); display: inline-block; }
+.pip.done { background: var(--pickle); } .pip.on { background: var(--mustard); }
+.rate-hero { display: grid; justify-items: start; gap: 10px; padding-top: 8px; }
+.compare { background: var(--panel-2); border: 3px solid var(--ink); padding: 12px 14px; margin: 8px 0 12px; }
+.compare .legend { display: flex; gap: 14px; margin-bottom: 6px; font-size: 15px; }
+.compare .legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 6px;
+  border: 2px solid var(--ink); vertical-align: -1px; }
+.compare .legend .you::before { background: var(--mustard); } .compare .legend .cl::before { background: var(--claude); }
+.cmp-row { display: grid; grid-template-columns: 80px 1fr 70px; gap: 10px; align-items: center; font-size: 15px; }
+.cmp-row .bars { display: grid; gap: 3px; }
+.cmp-row .bar { height: 9px; background: var(--panel); border: 2px solid var(--ink); }
+.cmp-row .bar i { display: block; height: 100%; background: var(--mustard); }
+.cmp-row .bar.c i { background: var(--claude); }
+.compare p { margin-top: 8px; }
+[data-testid="stImage"] img { border: 3px solid var(--ink); }
+/* pixel sprites (same art as the prototype) */
+img.sprite { image-rendering: pixelated; image-rendering: crisp-edges; display: inline-block; max-width: 100%; }
+@keyframes bob { 50% { transform: translateY(-6px); } }
+.hero { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center; margin-bottom: 10px; }
+.hero h1 { margin: 0 0 6px !important; padding: 0 !important; }
+.hero-stack { display: flex; gap: 6px; align-items: flex-end; }
+.hero-stack img { animation: bob 1.2s steps(2) infinite; }
+.hero-stack img:nth-child(2) { animation-delay: .2s; } .hero-stack img:nth-child(3) { animation-delay: .4s; }
+.hero-stack img:nth-child(4) { animation-delay: .6s; } .hero-stack img:nth-child(5) { animation-delay: .8s; }
+img.bob { animation: bob 1s steps(2) infinite; }
+[data-testid="stButtonGroup"] [data-baseweb="button-group"] > button { flex-direction: column; gap: 4px;
+  min-width: 104px; min-height: 88px; padding: 8px 6px !important; }
+[data-testid="stButtonGroup"] [data-baseweb="button-group"] > button::before { content: ""; width: 44px; height: 37px;
+  background: center / contain no-repeat; image-rendering: pixelated; }
+[data-testid="stButtonGroup"] [data-baseweb="button-group"] > button:hover::before { animation: bob .5s steps(2) infinite; }
+.plate-stack { display: flex; justify-content: center; align-items: flex-end; min-height: 140px; margin: 10px 0;
+  border-bottom: 10px solid var(--ink); padding-bottom: 2px; }
+.card { display: grid; grid-template-columns: auto 1fr; column-gap: 16px; }
+.card > * { grid-column: 2; } .card .card-pic { grid-column: 1; grid-row: 1 / span 6; align-self: center; }
+.tag img.sprite { vertical-align: -3px; margin-right: 4px; }
+.thinking { display: flex; gap: 14px; align-items: center; padding: 14px; background: var(--panel-2); border: 3px solid var(--ink); margin: 10px 0; }
+.thinking .hop { display: flex; gap: 8px; }
+.thinking .hop img { animation: bob .6s steps(2) infinite; }
+.thinking .hop img:nth-child(2) { animation-delay: .15s; } .thinking .hop img:nth-child(3) { animation-delay: .3s; }
 </style>
 """, unsafe_allow_html=True)
+st.markdown(f"<style>{sprites.size_css()}</style>", unsafe_allow_html=True)
 
-st.markdown("# 🥪 Surprise Sandwich")
-st.markdown("<span class='muted'>Can an AI capture a cheese shop expert's instincts? "
-            "COMP 440 · Collective Intelligence · Macalester</span>", unsafe_allow_html=True)
+HERO = "".join(sprites.icon(n, 40) for n in ["baguette", "prosciutto", "comte", "fig jam", "arugula"])
+st.markdown(f"<div class='hero'><div class='hero-stack'>{HERO}</div><div><h1>Surprise Sandwich</h1>"
+            "<span class='hero-sub'>Can an AI capture a cheese shop expert's instincts? "
+            "COMP 440 · Collective Intelligence · Macalester</span></div></div>", unsafe_allow_html=True)
 
 claude_ing = g.load_ingredients("claude")
 expert_ing = g.load_ingredients("expert")
@@ -64,63 +181,225 @@ def sandwich_card(title, bread, items, ing, subtitle="", body=""):
     for i in items:
         cat = ing.loc[i, "category"] if i in ing.index else "other"
         by_cat.setdefault(cat, []).append(i)
-    tags = "".join(f"<span class='tag'>{i}</span>" for c in by_cat for i in by_cat[c])
+    tags = "".join(f"<span class='tag {c}'>{sprites.icon(i, 18) if c in g.CATEGORIES else ''}{i}</span>"
+                   for c in by_cat for i in by_cat[c])
+    pic = sprites.sandwich(bread if bread in ing.index else "ciabatta", items, 120)   # menu bread -> ciabatta, like the prototype
     st.markdown(
-        f"<div class='card'><h4>{title}</h4>"
+        f"<div class='card'><div class='card-pic'>{pic}</div><h4>{title}</h4>"
         f"{f'<div class=muted>{subtitle}</div>' if subtitle else ''}"
         f"<p><b>Bread:</b> {bread}</p><p>{tags}</p>"
         f"{f'<p>{body}</p>' if body else ''}</div>", unsafe_allow_html=True)
 
 
-def radar(series):
+def radar(series, rmax=3, key=None):
     fig = go.Figure()
     labels = [d.capitalize() for d in g.DIMS]
     for name, vals, color in series:
         v = list(vals)
         fig.add_trace(go.Scatterpolar(r=v + v[:1], theta=labels + labels[:1], name=name,
-                                      line=dict(color=color, width=2), fill="toself", opacity=0.45))
-    fig.update_layout(polar=dict(radialaxis=dict(range=[0, 3], tickvals=[0, 1, 2, 3])),
-                      paper_bgcolor="rgba(0,0,0,0)", margin=dict(l=30, r=30, t=30, b=30),
-                      legend=dict(orientation="h", y=-0.1), height=420)
-    st.plotly_chart(fig, use_container_width=True)
+                                      line=dict(color=color, width=3), fill="toself", opacity=0.55))
+    grid = dict(gridcolor=TILE_2, linecolor=INK, tickfont=dict(color=MUTED))
+    fig.update_layout(polar=dict(bgcolor=PANEL_2, radialaxis=dict(range=[0, rmax], tickvals=list(range(0, rmax + 1, 1 if rmax <= 3 else 2)), **grid),
+                                 angularaxis=dict(gridcolor=TILE_2, linecolor=INK, tickfont=dict(color=INK, size=14))),
+                      font=dict(family="Pixelify Sans, monospace", color=INK, size=15),
+                      paper_bgcolor="rgba(0,0,0,0)", margin=dict(l=40, r=40, t=30, b=30),
+                      legend=dict(orientation="h", y=-0.12), height=440)
+    st.plotly_chart(fig, key=key)  # fills the column by default
 
 
 def bread_for_menu(kind):
     return "country white (melt)" if kind == "melt" else "ciabatta or baguette"
 
 
+# ---------- "build your flavor persona" flow, same steps as web/prototype.html ----------
+STAGES = [("build", "1 · Build"), ("rate_ing", "2 · Rate"), ("shape", "3 · Shape"),
+          ("taste", "4 · Taste test"), ("reveal", "5 · Reveal")]
+PICK_CATS = [("bread", "Bread", "pick 1", "single"), ("protein", "Protein", "optional: pick none, 1 or more", "multi"),
+             ("cheese", "Cheese", "optional: pick none or 1", "single"),
+             ("condiment", "Condiments", "optional: pick as many as you like", "multi"),
+             ("produce", "Produce", "optional: pick as many as you like", "multi")]
+HINTS = {"acidic": "tangy, sour", "spicy": "heat, bite", "umami": "savory, meaty", "fatty": "rich"}
+
+
+def tracker(stage):
+    at = [k for k, _ in STAGES].index(stage)
+    cells = "".join(f"<div class='stage {'on' if i == at else 'done' if i < at else ''}'>{label}</div>"
+                    for i, (_, label) in enumerate(STAGES))
+    st.markdown(f"<div class='stages'>{cells}</div>", unsafe_allow_html=True)
+
+
+def picked_items(ss):
+    """The user's favorite sandwich, bread first, in rating order."""
+    out = []
+    for key, *_ in PICK_CATS:
+        v = ss.get(f"pick_{key}")
+        out += [v] if isinstance(v, str) else list(v or [])
+    return out
+
+
+def compare_bars(name, mine):
+    """You vs. Claude on one ingredient, both on the 0-10 scale (prototype's lock-in reveal)."""
+    rows, gaps = [], []
+    for d in g.DIMS:
+        cl = round(float(claude_ing.loc[name, d]) * 10 / 3, 1)
+        gaps.append((abs(mine[d] - cl), d, mine[d], cl))
+        rows.append(f"<div class='cmp-row'><span>{d.capitalize()}</span><div class='bars'>"
+                    f"<div class='bar'><i style='width:{mine[d] * 10}%'></i></div>"
+                    f"<div class='bar c'><i style='width:{cl * 10}%'></i></div></div>"
+                    f"<span class='muted'>{mine[d]} / {cl:g}</span></div>")
+    gap, d, me, cl = max(gaps)
+    note = (f"You and Claude taste {name} almost the same way." if gap < 2 else
+            f"Biggest gap: you rated {name} {me} for {d}, Claude rated it {cl:g}. "
+            "Your ratings are the ones used for your sandwich.")
+    st.markdown("<div class='compare'><div class='legend'><span class='you'>You</span>"
+                f"<span class='cl'>Claude</span></div>{''.join(rows)}<p>{note}</p></div>", unsafe_allow_html=True)
+
+
+def reset_round(ss):
+    for k in [k for k in ss.keys() if k.startswith(("pick_", "r_", "shape_", "about_"))] + [
+            "stage", "persona", "agent", "expert", "metrics", "agent_is_a", "rate_a", "rate_b",
+            "rate_idx", "locked", "target", "name", "order", "about"]:
+        ss.pop(k, None)
+
+
 # ---------------- tabs ----------------
-tab1, tab2 = st.tabs(["🤖 vs 🧀  Surprise me", "🥪  Log a real surprise sandwich"])
+tab1, tab2, tab3 = st.tabs(["Surprise me", "Log a real surprise sandwich", "About"])
 
 # ===== TAB 1: blind agent vs expert =====
 with tab1:
     ss = st.session_state
-    ss.setdefault("stage", "persona")
+    ss.setdefault("stage", "build")
+    ss.setdefault("ing_ratings", {})   # your 0-10 ratings, kept between rounds like the prototype
+    tracker(ss.stage)
 
-    if ss.stage == "persona":
-        st.subheader("1 · Build your persona")
-        with st.form("persona_form"):
-            persona = persona_inputs("t1_")
-            go_btn = st.form_submit_button("Make my surprise sandwiches 🥪")
-        if go_btn:
-            if not persona["name"]:
-                st.warning("Add a name first!")
-            else:
-                with st.spinner("The agent is building your sandwich…"):
-                    try:
-                        agent, prompt = g.make_sandwich(g.describe_persona(persona), claude_ing)
-                    except Exception as e:
-                        st.error(f"Couldn't reach Claude: {e}")
-                        st.stop()
-                expert = g.expert_pick(persona, menu, expert_view)
-                ss.persona, ss.agent, ss.expert = persona, agent, expert
-                ss.agent_is_a = random.random() < 0.5
-                g.save_persona(persona)
-                ss.stage = "rate"
+    if ss.stage == "build":
+        st.markdown("## Build it. Rate it. Get surprised.")
+        st.markdown("Make your favorite sandwich from the Cheese Shop line, tell us how each layer tastes, then "
+                    "shape the flavor you're after. **The goal is a surprise sandwich:** the AI agent builds you one "
+                    "by the menu's rule (1 bread, 1 protein, 1 cheese, plus condiments and produce), and you taste-test "
+                    "it blind against the staff-designed menu sandwich closest to your taste.")
+        st.text_input("Your name", key="name", placeholder="so we can save your taste")
+        left, right = st.columns([3, 1.3], gap="large")
+        st.markdown("<style>" + "".join(sprites.pill_css(f"pick_{k}", list(claude_ing[claude_ing.category == k].index))
+                                        for k, *_ in PICK_CATS) + "</style>", unsafe_allow_html=True)
+        with left:
+            for key, label, hint, mode in PICK_CATS:
+                st.markdown(f"### {label} <span class='muted' style='font-family:var(--body)'>{hint}</span>",
+                            unsafe_allow_html=True)
+                st.pills(label, list(claude_ing[claude_ing.category == key].index), selection_mode=mode,
+                         key=f"pick_{key}", label_visibility="collapsed")
+            with st.expander("A bit more about you (optional)"):
+                st.text_input("Ingredients you hate (comma-separated)", key="about_hates")
+                st.text_input("Dietary restrictions", key="about_diet", placeholder="e.g. vegetarian, no pork")
+                st.slider("How adventurous are you?", 1, 5, 3, key="about_adv",
+                          help="1 = stick to what I know · 5 = surprise me with anything")
+        with right:
+            items = picked_items(ss)
+            rows = "".join(f"<li><span>{label}</span><span>"
+                           f"{', '.join([v] if isinstance(v := ss.get(f'pick_{key}'), str) else list(v or [])) or '—'}"
+                           "</span></li>" for key, label, *_ in PICK_CATS)
+            stack = (sprites.sandwich(items[0], items[1:], 180) if ss.get("pick_bread")
+                     else "<p class='muted'>Pick a bread to start stacking.</p>")
+            st.markdown(f"<div class='plate'><h3>Your sandwich</h3><div class='plate-stack'>{stack}</div>"
+                        f"<p class='muted'>{len(items)} ingredient"
+                        f"{'' if len(items) == 1 else 's'}</p><ul class='picklist'>{rows}</ul></div>",
+                        unsafe_allow_html=True)
+            ready = bool(ss.get("pick_bread"))
+            if st.button(f"Rate my {len(items)} ingredients" if ready else "Pick a bread", disabled=not ready,
+                         width="stretch"):
+                # widget values disappear once the build widgets stop being drawn, so keep copies
+                ss.order = items
+                ss.about = dict(name=(ss.get("name") or "").strip() or "Guest", hates=ss.get("about_hates", ""),
+                                diet=ss.get("about_diet", ""), adventure=ss.get("about_adv", 3))
+                ss.rate_idx, ss.locked, ss.stage = 0, False, "rate_ing"
                 st.rerun()
 
-    elif ss.stage == "rate":
-        st.subheader(f"2 · Taste test for {ss.persona['name']}")
+    elif ss.stage == "rate_ing":
+        order = ss.order
+        i = ss.rate_idx
+        name = order[i]
+        pips = "".join(f"<span class='pip {'done' if j < i else 'on' if j == i else ''}'></span>" for j in range(len(order)))
+        st.markdown(f"<div class='spread'><h2>How does each layer taste?</h2><div class='pips'>{pips}</div></div>",
+                    unsafe_allow_html=True)
+        st.caption("Slide each flavor from 0 (none) to 10 (the strongest it gets).")
+        hero, sliders = st.columns([1, 2.4], gap="large")
+        with hero:
+            st.markdown(f"<div class='rate-hero'>{sprites.icon(name, 132, cls='sprite bob')}"
+                        f"<span class='tag {claude_ing.loc[name, 'category']}'>"
+                        f"{claude_ing.loc[name, 'category'].capitalize()}</span><h2>{name}</h2></div>",
+                        unsafe_allow_html=True)
+            if name in ss.ing_ratings and not ss.locked:
+                st.caption("Sliders start at your ratings from last time.")
+        with sliders:
+            prev = ss.ing_ratings.get(name, {})
+            cols = st.columns(2)
+            vals = {d: cols[k % 2].slider(d.capitalize() + (f" ({HINTS[d]})" if d in HINTS else ""), 0, 10,
+                                          prev.get(d, 0), key=f"r_{name}_{d}", disabled=ss.locked)
+                    for k, d in enumerate(g.DIMS)}
+            if ss.locked:
+                compare_bars(name, ss.ing_ratings[name])
+            b1, b2, _ = st.columns([1, 1.6, 1])
+            if i > 0 and not ss.locked and b1.button("Back"):
+                ss.rate_idx -= 1
+                st.rerun()
+            last = i == len(order) - 1
+            if not ss.locked:
+                if b2.button("Lock in rating"):
+                    ss.ing_ratings[name] = vals
+                    ss.locked = True
+                    st.rerun()
+            elif b2.button("Shape the flavor" if last else "Next ingredient"):
+                if last:
+                    # start the radar from the ratings: each flavor at its strongest ingredient (prototype rule)
+                    ss.target = {d: max(ss.ing_ratings[n][d] for n in order) for d in g.DIMS}
+                    ss.stage = "shape"
+                else:
+                    ss.rate_idx += 1
+                ss.locked = False
+                st.rerun()
+
+    elif ss.stage == "shape":
+        st.markdown("## Shape the flavor")
+        st.caption("The chart starts from your layer ratings: each flavor at its strongest ingredient. Move the "
+                   "sliders to say how much each flavor should shine in the sandwich you want.")
+        chart, ctrl = st.columns([1.4, 1], gap="large")
+        with ctrl:
+            target = {d: st.slider(d.capitalize(), 0, 10, ss.target[d], key=f"shape_{d}") for d in g.DIMS}
+        with chart:
+            radar([("Your target", [target[d] for d in g.DIMS], KETCHUP),
+                   ("Your favorite as rated", [ss.target[d] for d in g.DIMS], MUTED)], rmax=10, key="shape_radar")
+        b1, b2, _ = st.columns([1, 2, 2])
+        if b1.button("Back"):
+            ss.stage, ss.rate_idx, ss.locked = "rate_ing", len(ss.order) - 1, False
+            st.rerun()
+        if b2.button("Make my surprise sandwiches"):
+            order, about = ss.order, ss.about
+            persona = dict(
+                name=about["name"],
+                prefs={d: round(target[d] * 3 / 10, 1) for d in g.DIMS},   # 0-10 target -> the app's 0-3 scale
+                favorite=f"{order[0]} with " + (", ".join(order[1:]) or "nothing else"),
+                loves=", ".join(order), hates=about["hates"], diet=about["diet"],
+                adventure=about["adventure"], target_0_10=target,
+                ingredient_ratings={n: ss.ing_ratings[n] for n in order})
+            hop = st.empty()
+            hop.markdown("<div class='thinking'><div class='hop'>" + "".join(sprites.icon(n, 36) for n in order[:3])
+                         + "</div><span>Claude is building your surprise sandwich…</span></div>", unsafe_allow_html=True)
+            try:
+                agent, prompt = g.make_sandwich(g.describe_persona(persona), claude_ing)
+            except Exception as e:
+                hop.empty()
+                st.error(f"Couldn't reach Claude: {e}")
+                st.stop()
+            hop.empty()
+            expert = g.expert_pick(persona, menu, expert_view)
+            ss.persona, ss.agent, ss.expert = persona, agent, expert
+            ss.agent_is_a = random.random() < 0.5
+            g.save_persona(persona)
+            ss.stage = "taste"
+            st.rerun()
+
+    elif ss.stage == "taste":
+        st.subheader(f"Taste test for {ss.persona['name']}")
         st.caption("Two sandwiches were made for you: one by the AI agent, one picked from real expert data. "
                    "Rate both before we reveal which is which.")
         agent_card = (ss.agent["bread"], ss.agent["ingredients"])
@@ -135,7 +414,7 @@ with tab1:
             rate_b = st.radio("Rate B", STARS, index=None, horizontal=True, key="rate_b")
         prefer = st.radio("Which would you rather eat?", ["A", "B"], index=None, horizontal=True)
         comment = st.text_input("Any comments? (optional)")
-        if st.button("Reveal! 🎉"):
+        if st.button("Reveal!"):
             if rate_a is None or rate_b is None or prefer is None:
                 st.warning("Rate both sandwiches and pick a favorite first.")
             else:
@@ -163,19 +442,19 @@ with tab1:
 
     elif ss.stage == "reveal":
         m, p, agent, expert = ss.metrics, ss.persona, ss.agent, ss.expert
-        st.subheader("3 · The reveal")
-        winner = "🤖 the agent's" if m["preferred"] == "agent" else "🧀 the expert's"
+        st.subheader("The reveal")
+        winner = "Claude's" if m["preferred"] == "agent" else "the experts'"
         st.success(f"You preferred **{winner}** sandwich "
                    f"(Sandwich {'A' if (m['preferred'] == 'agent') == ss.agent_is_a else 'B'}).")
 
         c1, c2 = st.columns(2)
         with c1:
-            st.markdown("### 🤖 What the agent thinks")
+            st.markdown("### What Claude made")
             sandwich_card(agent.get("name", "Agent sandwich"), agent["bread"], agent["ingredients"],
                           claude_ing, subtitle=f"You rated it {'⭐' * m['agent_rating']} · "
                           f"Sandwich {'A' if ss.agent_is_a else 'B'}", body=agent.get("explanation", ""))
         with c2:
-            st.markdown("### 🧀 What the experts say")
+            st.markdown("### What the experts picked")
             sandwich_card(expert["name"].title(), bread_for_menu(expert["type"]), expert["items"],
                           claude_ing, subtitle=f"You rated it {'⭐' * m['expert_rating']} · "
                           f"Sandwich {'B' if ss.agent_is_a else 'A'}",
@@ -186,11 +465,11 @@ with tab1:
         k1.metric("Ingredient overlap", f"{m['overlap']:.0%}")
         k2.metric("Flavor-profile similarity", f"{m['similarity']:.0%}")
 
-        radar([("You", g.persona_vector(p), "#7A7363"),
-               ("🤖 Agent", g.profile([agent["bread"]] + agent["ingredients"], claude_ing), "#2F75B5"),
-               ("🧀 Expert", g.profile(expert["items"], expert_view), "#E0A030")])
+        radar([("You", g.persona_vector(p), MUTED),
+               ("Claude", g.profile([agent["bread"]] + agent["ingredients"], claude_ing), CLAUDE),
+               ("Experts", g.profile(expert["items"], expert_view), MUSTARD)])
 
-        st.markdown("#### 🗣️ How the experts describe these ingredients")
+        st.markdown("#### How the experts describe these ingredients")
         if descriptions:
             for i in dict.fromkeys(agent["ingredients"] + expert["items"]):
                 st.markdown(f"- **{i}** — {descriptions.get(i, '_no description yet_')}")
@@ -200,15 +479,14 @@ with tab1:
 
         if HAS_EXPERT:
             diffs = g.disagreements(agent["ingredients"], claude_ing, expert_ing)
-            st.markdown("#### ⚖️ Where the experts disagree with the agent")
+            st.markdown("#### Where the experts disagree with Claude")
             st.markdown("\n".join(f"- {d}" for d in diffs) if diffs else "Claude and the experts agree "
                         "on every ingredient in this sandwich (within 1 point).")
 
         if not agent.get("valid", True):
-            st.caption("⚠️ The agent's sandwich broke a rule even after a retry; invalid ingredients were removed.")
-        if st.button("Start over 🔄"):
-            for k in ["stage", "persona", "agent", "expert", "metrics", "agent_is_a", "rate_a", "rate_b"]:
-                ss.pop(k, None)
+            st.caption("Note: the agent's sandwich broke a rule even after a retry; invalid ingredients were removed.")
+        if st.button("Start over"):
+            reset_round(ss)
             st.rerun()
 
 # ===== TAB 2: log a real surprise sandwich =====
@@ -216,8 +494,8 @@ with tab2:
     st.subheader("Log a real Cheese Shop surprise sandwich")
     st.caption("Order a 'surprise!' at the shop, log what the expert made, then see what Claude would have done.")
     personas = g.load_personas()
-    choice = st.selectbox("Who ordered it?", ["➕ New persona"] + sorted(personas))
-    if choice == "➕ New persona":
+    choice = st.selectbox("Who ordered it?", ["+ New persona"] + sorted(personas))
+    if choice == "+ New persona":
         with st.expander("Build persona", expanded=True):
             persona2 = persona_inputs("t2_")
     else:
@@ -240,7 +518,7 @@ with tab2:
         rating = st.radio("Your rating", STARS, index=None, horizontal=True)
         notes = st.text_area("Tasting notes")
         employee_said = st.text_area("Did the employee say anything about why they made it? (optional)")
-        submit = st.form_submit_button("Log it & see what Claude would make 🤖")
+        submit = st.form_submit_button("Log it & see what Claude would make")
 
     if submit:
         if not persona2.get("name"):
@@ -291,21 +569,36 @@ with tab2:
         st.divider()
         c1, c2 = st.columns(2)
         with c1:
-            st.markdown("### 🧀 What the expert made")
+            st.markdown("### What the employee made")
             extra = f"<br><span class='muted'>Also: {r['other']}</span>" if r["other"] else ""
             sandwich_card("Real surprise sandwich", r["bread"], r["picked"], claude_ing,
                           subtitle=f"You rated it {'⭐' * r['rating']}",
                           body=(f"<b>Employee said:</b> {r['employee_said']}" if r["employee_said"] else "") + extra)
         with c2:
-            st.markdown("### 🤖 What Claude would make")
+            st.markdown("### What Claude would make")
             sandwich_card(r["claude"].get("name", "Claude's sandwich"), r["claude"]["bread"],
                           r["claude"]["ingredients"], claude_ing, body=r["claude"].get("explanation", ""))
         k1, k2 = st.columns(2)
         k1.metric("Ingredient overlap", f"{r['overlap']:.0%}")
         k2.metric("Flavor-profile similarity", f"{r['similarity']:.0%}")
         real_items = ([r["bread"]] if r["bread"] in claude_ing.index else []) + r["picked"]
-        radar([("You", g.persona_vector(r["persona"]), "#7A7363"),
-               ("🧀 Real sandwich", g.profile(real_items, expert_view), "#E0A030"),
-               ("🤖 Claude", g.profile([r["claude"]["bread"]] + r["claude"]["ingredients"], claude_ing), "#2F75B5")])
-        st.markdown("#### 🤖 Claude explains the expert's choice")
+        radar([("You", g.persona_vector(r["persona"]), MUTED),
+               ("Real sandwich", g.profile(real_items, expert_view), MUSTARD),
+               ("Claude", g.profile([r["claude"]["bread"]] + r["claude"]["ingredients"], claude_ing), CLAUDE)])
+        st.markdown("#### Claude explains the employee's choice")
         st.markdown(f"<div class='card'>{r['why']}</div>", unsafe_allow_html=True)
+
+# ===== TAB 3: About (the project README, so visitors see the research behind the app) =====
+with tab3:
+    readme = (g.ROOT / "README.md").read_text()
+    readme = re.sub(r"\A# [^\n]*\n", "", readme)   # the app already shows the title
+    # st.markdown can't load local images, so draw each ![alt](path) figure with st.image instead
+    pos = 0
+    for m in re.finditer(r"!\[([^\]]*)\]\(([^)\s]+)\)", readme):
+        if readme[pos:m.start()].strip():
+            st.markdown(readme[pos:m.start()])
+        img = g.ROOT / m.group(2)
+        if img.exists():
+            st.image(str(img), caption=m.group(1), width="stretch")
+        pos = m.end()
+    st.markdown(readme[pos:])
