@@ -55,7 +55,6 @@ Both agree on the sweet and crunchy groups. Employees put creamy and savory item
 
 ![Flavor map, employee scores](figures/4_flavor_map_employees.png)
 ![Flavor map, Claude scores](figures/4_flavor_map_claude.png)
-![Flavor signatures, employee scores](figures/5_flavor_signatures_employees.png)
 
 ## Results: flavor-matched sandwiches from the preference survey (no AI)
 Run `python scripts/recommend_from_survey.py "path/to/responses.csv"` (employee scores) or with no argument (Claude's scores). It reads `data/sandwich_preference.csv`.
@@ -95,5 +94,5 @@ Top picks using the employees' ingredient scores:
 | `scripts/profiling_analysis.py` | Claude vs. employee flavor scores → charts and summary in `figures/` |
 | `scripts/flavor_map.py` | Flavor map: PCA "flavor plane" + k-means flavor classes (remote-sensing style), for employee or Claude scores |
 | `scripts/recommend_from_survey.py` | Flavor-matched sandwich (no AI) for each `sandwich_preference.csv` respondent, one bread, protein, cheese, condiment and produce each (26,880 combos) |
-| `figures/` | Analysis charts (PNG + SVG) and `profiling_summary.txt` |
+| `figures/` | Analysis charts (PNG) and `profiling_summary.txt`. The scripts also write SVG copies, which aren't committed. |
 | `outputs/*.csv` | Logged results (gitignored) |
