@@ -1,7 +1,13 @@
 """Turn the Google Form responses (expert ingredient ratings) into the app's expert data files.
 
 Usage:
-    python scripts/process_expert_form.py "path/to/Cheese Shop Ingredient Flavor Profiles (Responses).csv"
+    python scripts/process_expert_form.py "path/to/Cheese Shop Ingredient Flavor Profiles (Responses).csv" \
+        data/employee_ratings_new_cheeses.csv
+
+    Give one or more response CSVs. They are combined into one row per employee (see scripts/responses.py), so an
+    ingredient is averaged over everyone who rated it.
+    The 6 add-on cheeses (data/employee_ratings_new_cheeses.csv) were rated by one employee only: their expert
+    scores are that one person's ratings, and they have no agreement (std dev) values.
 
 Writes:
     data/ingredients_expert.csv     averaged 0-3 scores per ingredient (same columns as ingredients_claude.csv)
@@ -15,13 +21,16 @@ from pathlib import Path
 
 import pandas as pd
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from responses import read_responses  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 DIMS = ["salty", "sweet", "acidic", "spicy", "umami", "fatty", "crunchy", "creamy"]
 STOP = {"and", "a", "the", "very", "kind", "of", "bit", "little", "but", "with", "it", "is", "not", "really", "more", "too"}
 
 
-def main(path):
-    resp = pd.read_csv(path)
+def main(paths):
+    resp = read_responses(paths)
     base = pd.read_csv(ROOT / "data" / "ingredients_claude.csv")[["ingredient", "category"]]
 
     rows, sds, words = [], [], []
@@ -52,6 +61,6 @@ def main(path):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
+    if len(sys.argv) < 2:
         sys.exit(__doc__)
-    main(sys.argv[1])
+    main(sys.argv[1:])
