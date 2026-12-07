@@ -86,7 +86,8 @@ Top picks using the employees' ingredient scores:
 |---|---|
 | `app.py` | Streamlit interface |
 | `generator.py` | Data loading, prompt building, Claude calls, rule checking, comparisons, logging |
-| `prompts/surprise_v1.txt` | The sandwich-maker prompt (versioned) |
+| `prompts/surprise_v2.txt` | The sandwich-maker prompt (current): exactly 1 bread, 1 protein, 1 cheese, 1 condiment, 1-2 produce |
+| `prompts/surprise_v1.txt` | Earlier prompt: 0-2 proteins, 1-2 condiments |
 | `data/ingredients_claude.csv` | Claude's 0–3 flavor scores for the 46 ingredients |
 | `data/menu_sandwiches.csv` | Staff-designed menu sandwiches |
 | `data/sandwich_preference.csv` | Preference survey: each person's 3 favorite sandwiches with flavor ratings, likes and dislikes, and adventurousness |
