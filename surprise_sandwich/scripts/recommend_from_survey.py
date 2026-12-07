@@ -7,7 +7,7 @@ How it works
        ingredients they say they love get a bigger one, and ones in a "hate" sentence are excluded.
        "too spicy" caps the sandwich's spicy score at 1.
     3. Search every sandwich with exactly 1 bread, 1 protein, 1 cheese, 1 condiment and 1 produce:
-       2 x 12 x 8 x 14 x 10 = 26,880 combinations.
+       2 x 11 x 8 x 14 x 10 = 24,640 combinations.
     4. Sandwich flavor profile = max of each dimension across its ingredients (same as generator.py).
        Score = closeness to the taste target (1 - mean absolute gap / 3) + familiarity bonus.
     5. Keep the top 3 sandwiches that differ by at least 2 ingredients.
@@ -182,7 +182,7 @@ def main(responses=None):
     handles, labels = axes[0].get_legend_handles_labels()
     who = "Cheese Shop employees" if source == "employees" else "Claude"
     fig.legend(handles, labels, loc="lower center", ncol=2, frameon=False)
-    fig.suptitle(f"Flavor-matched sandwiches for each survey respondent\n(ingredient profiles from {who})", fontsize=14)
+    fig.suptitle(f"Surprise sandwiches for each survey respondent\n(ingredient profiles from {who})", fontsize=14)
     fig.tight_layout(rect=(0, .04, 1, .94), h_pad=3)
     for ext in ("png", "svg"):
         fig.savefig(FIG / f"6_survey_sandwiches_{source}.{ext}", dpi=200)

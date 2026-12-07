@@ -19,7 +19,7 @@ except ImportError:
 # ---------------- config ----------------
 MODEL = "claude-sonnet-5-5"
 TEMPERATURE = 1.0
-PROMPT_VERSION = "surprise_v1"
+PROMPT_VERSION = "surprise_v3"
 
 ROOT = Path(__file__).parent
 DATA = ROOT / "data"
@@ -28,7 +28,9 @@ OUT.mkdir(exist_ok=True)
 
 DIMS = ["salty", "sweet", "acidic", "spicy", "umami", "fatty", "crunchy", "creamy"]
 CATEGORIES = ["bread", "protein", "cheese", "condiment", "produce"]
-COUNT_RULES = {"protein": (0, 2), "cheese": (1, 1), "condiment": (1, 2), "produce": (1, 2)}
+# The Cheese Shop's "surprise!" menu item: 1 protein and 1 cheese, plus as many condiments and produce as the
+# employee thinks it needs (capped at 10 each only so a runaway answer is rejected).
+COUNT_RULES = {"protein": (1, 1), "cheese": (1, 1), "condiment": (0, 10), "produce": (0, 10)}
 
 
 # ---------------- data ----------------
@@ -42,9 +44,14 @@ def load_ingredients(kind="claude"):
 
 
 def load_menu():
-    df = pd.read_csv(DATA / "menu_sandwiches.csv")
-    df["items"] = df["ingredients"].str.split(";").apply(lambda l: [i.strip().lower() for i in l])
-    return df
+    """Fixed menu sandwiches from cheese_shop_menu.csv. The "surprise!" and cheese-of-the-week rows have no fixed
+    ingredients, so they're skipped. Ingredients without flavor scores (e.g. ricotta) are ignored by profile()."""
+    df = pd.read_csv(DATA / "cheese_shop_menu.csv", dtype=str).fillna("")
+    df = df[df["type"] == "sandwich"].copy()
+    cols = ["protein", "cheese", "condiments", "produce"]
+    df["items"] = df[cols].apply(
+        lambda r: [i.strip().lower() for c in cols for i in r[c].split(";") if i.strip()], axis=1)
+    return df.reset_index(drop=True)
 
 
 def load_descriptions():

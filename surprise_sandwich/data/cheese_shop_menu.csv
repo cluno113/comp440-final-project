@@ -1,0 +1,16 @@
+sandwich,price,type,bread,protein,cheese,condiments,produce,addons,description,notes
+surprise!,15,surprise,employee's choice,1 (employee's choice),1 (employee's choice),as many as the employee wants,as many as the employee wants,,different every time,"vegetarian upon request. The customer doesn't choose; the employee on the line builds it with 1 bread, 1 protein and 1 cheese, plus whatever condiments and produce they think it needs. This is the sandwich the project recreates."
+turkey club,17,sandwich,ciabatta or baguette,turkey;bacon,,tomato jam;mayonnaise,avocado;pickled onion;romaine,,"house roasted ferndale farms turkey, bacon, avocado, tomato jam, pickled onion, romaine lettuce and mayonnaise",
+the grinder,17,sandwich,ciabatta or baguette,turkey;soppressata;mortadella,manchego,dijonnaise,giardiniera,,"turkey, soppressata, mortadella, manchego, giardiniera, dijonnaise",
+tuna bánh mì,17,sandwich,ciabatta or baguette,sesame tuna salad,,,jalapeno;pickled carrot;cucumber;cilantro,,"sesame tuna salad, jalapeño, pickled carrot, cucumber, herbs","""herbs"" scored as cilantro"
+roast beef,17,sandwich,ciabatta or baguette,roast beef,cheddar,house mustard,pickled onion,,"smoked cheddar, pickled onions, house mustard",smoked cheddar scored as cheddar
+prosciutto + fig,15,sandwich,ciabatta or baguette,prosciutto,ricotta,fig jam,,,"prosciutto di parma, ricotta, fig jam",ricotta isn't in the ingredient scores yet so it's left out of the flavor profile
+prosciutto + brie,15,sandwich,ciabatta or baguette,prosciutto,double-cream brie,olive oil,,fancy;stinky,"prosciutto di parma, evoo, double-cream brie",make it fancy/stinky +2.5
+t-chut,16,sandwich,ciabatta or baguette,turkey,double-cream brie,cranberry chutney,,fancy;bacon,"house roasted ferndale farm turkey, double-cream brie, cranberry chutney","make it fancy +2.5, bacon +2"
+house smoked ham,15,sandwich,ciabatta or baguette,house smoked ham,comte,butter,,,"ham, comté fleur, butter",
+sweet chorizo,15,sandwich,ciabatta or baguette,chorizo cantimpalo,manchego,quince paste;harissa;olive oil,greens,,"chorizo cantimpalo, manchego, quince paste, harissa, greens, olive oil",
+pecan chicken salad,15,sandwich,ciabatta or baguette,pecan chicken salad,,olive oil,greens,bacon,"greens, evoo",add bacon +2
+CSOTW,13,choice,ciabatta or baguette,,cheese of the week,seasonal condiment,greens,,"cheese of the week, seasonal condiment, greens","veg. Changes weekly, so it's left out of the menu matching"
+chèvre,13,sandwich,ciabatta or baguette,,chevre,tomato-garlic confit,greens,,"choice of cheese, tomato-garlic confit, greens",veg. One of three cheese choices for this sandwich
+mozzarella,13,sandwich,ciabatta or baguette,,mozzarella,tomato-garlic confit,greens,,"choice of cheese, tomato-garlic confit, greens",veg. One of three cheese choices for this sandwich
+brie,13,sandwich,ciabatta or baguette,,double-cream brie,tomato-garlic confit,greens,,"choice of cheese, tomato-garlic confit, greens",veg. One of three cheese choices for this sandwich
