@@ -36,9 +36,9 @@ To open the app on your phone during the presentation: run `streamlit run app.py
 Run `python scripts/profiling_analysis.py "path/to/responses.csv" data/employee_ratings_new_ingredients.csv` to regenerate these charts in `figures/`.
 
 - Claude's scores track the employee average closely (Spearman ρ = 0.78, mean absolute error 0.43 on the 0–3 scale).
-- Claude agrees with the employee consensus more than any single employee does (leave-one-out ρ 0.74–0.79 for Claude vs. 0.50–0.71 for employees).
-- Claude scores higher overall, most of all on "fatty" (+0.60).
-- Caveat: only 4 raters.
+- Claude agrees with the employee consensus more than any single employee does (leave-one-out ρ 0.74–0.79 for Claude vs. 0.51–0.71 for employees).
+- Claude scores higher overall, most of all on "fatty" (+0.58).
+- Caveat: only 4 raters. The 8 ingredients added later were rated by one employee, so they count toward the Claude vs. employee-average numbers but not the employee-vs-employee ones (see Limitations).
 
 ![Leave-one-out agreement](figures/1_agreement_leave_one_out.png)
 ![Agreement and bias by dimension](figures/2_by_dimension.png)
@@ -51,13 +51,12 @@ We borrow the method remote sensing uses to classify land cover. Each ingredient
 
 | Employee classes | Claude classes |
 |---|---|
-| **umami + fatty (23):** meats, all cheeses, mayo, butter, avocado | **umami + fatty (16):** meats and hard cheeses |
-| | **fatty + creamy (10):** soft cheeses, mayo, butter, avocado, egg |
-| **acidic + salty (9):** mustards, harissa, sriracha, pickled onion, giardiniera, chèvre | |
-| **crunchy (9):** breads and greens | **crunchy + spicy (15):** breads, greens, mustards, hot sauces, pickles |
-| **sweet + acidic (5):** jams, honey, chutney, quince | **sweet + acidic (5):** same 5 |
+| **umami + fatty (22):** meats, the original cheeses (except chèvre and brie), taleggio, mayo, butter, olive oil, avocado, egg | **umami + fatty (18):** meats, hard cheeses, taleggio, stilton, roquefort, tomato-garlic confit |
+| **creamy + fatty (6):** brillat-savarin, truffle shuffle, cambozola, stilton, roquefort, double-cream brie | **fatty + creamy (13):** soft cheeses (brie, chèvre, mozzarella, the triple-creams, cambozola), mayo, butter, avocado, egg |
+| **crunchy (9):** breads and greens | **crunchy + acidic (16):** breads, greens, mustards, hot sauces, pickles, red wine vinegar |
+| **acidic + sweet (16):** jams, honey, chutney, quince, balsamic, mustards, hot sauces, pickled onion, giardiniera, chèvre, red wine vinegar | **sweet + acidic (6):** jams, honey, chutney, quince, balsamic |
 
-Both agree on the sweet and crunchy groups. Employees put creamy and savory items in one group but give the sharp condiments their own. Claude does the reverse. Bacon is an outlier in both because it's the only item that is crunchy, fatty and umami at once.
+Both agree on a crunchy group of breads and greens, and both lump meats with savory cheeses. Employees put the sharp condiments in with the sweet ones, while Claude groups them with the crunchy pickles and greens. The employees' creamy + fatty group is mostly the add-on bries and blues, which only one employee rated (see Limitations). Bacon is an outlier in both because it's the only item that is crunchy, fatty and umami at once.
 
 ![Flavor map, employee scores](figures/4_flavor_map_employees.png)
 ![Flavor map, Claude scores](figures/4_flavor_map_claude.png)
@@ -75,12 +74,13 @@ Top picks using the employees' ingredient scores:
 
 | Person | Bread | Protein | Cheese | Condiment | Produce | Closeness |
 |---|---|---|---|---|---|---|
-| Shaylee | ciabatta | soppressata | comté | mayonnaise | arugula | 0.91 |
-| Claire | baguette | soppressata | mozzarella | dijon mustard | avocado | 0.92 |
-| Dino | baguette | soppressata | sharp cheddar | olive oil | cucumber | 0.93 |
+| Shaylee | ciabatta | soppressata | manchego | mayonnaise | arugula | 0.91 |
+| Claire | baguette | sesame tuna salad | taleggio | dijon mustard | avocado | 0.94 |
+| Dino | baguette | soppressata | manchego | olive oil | cucumber | 0.93 |
 | Oscar | ciabatta | roast beef | manchego | mayonnaise | greens | 0.81 |
 
-- Soppressata tops 3 of the 4 sandwiches because employees rated it high on salty, umami and fatty at once.
+- Soppressata tops 2 of the 4 sandwiches because employees rated it high on salty, umami and fatty at once, and manchego is the cheese in 3 of them.
+- Claire's top pick uses taleggio, one of the add-on cheeses rated by one employee only.
 - With Claude's ingredient scores, the proteins shift to house smoked ham or prosciutto, and tomato-garlic confit shows up often. Which scores you use changes the recommendation.
 - Matching flavor scores isn't the same as making a good sandwich. This method has no sense of which ingredients go well together, which is what we compare against Claude and the employees.
 - Bread limits the fit. Oscar's favorites have almost no crunch, but both breads are crunchy.
