@@ -1,0 +1,11 @@
+# scripts/
+
+Run from the `surprise_sandwich/` folder. The Python scripts need matplotlib (`pip install matplotlib`).
+
+| File | What it does | Writes to |
+|---|---|---|
+| `create_preference_form.gs` | Google Apps Script that builds the preference form (each ingredient rated 0–10 on 7 flavors). Paste it into script.google.com and run `createPreferenceForm` | Google Forms |
+| `process_expert_form.py` | Turns the employee Google Form responses (CSV) into expert ingredient scores | `data/` |
+| `profiling_analysis.py` | Compares Claude's ingredient scores with the employees' | `figures/` 1–3 |
+| `flavor_map.py` | Flavor map: PCA flavor plane and k-means flavor classes | `figures/` 4–5 |
+| `recommend_from_survey.py` | No-AI surprise sandwich for each survey respondent | `figures/` 6 and `survey_sandwiches_*.csv` |

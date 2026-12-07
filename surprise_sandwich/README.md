@@ -87,23 +87,29 @@ Top picks using the employees' ingredient scores:
 ![Surprise sandwiches from the survey](figures/6_survey_sandwiches_employees.png)
 
 ## Files
+Each folder has its own README listing what every file in it is.
+
+```
+surprise_sandwich/
+├── app.py              Streamlit app (run: streamlit run app.py)
+├── generator.py        Data loading, prompt building, Claude calls, rule checking, comparisons, logging
+├── requirements.txt    Packages for the app
+├── data/               Inputs: ingredient flavor scores, the Cheese Shop menu, the preference survey
+├── prompts/            Claude's sandwich-maker prompts (surprise_v3.txt is current; old/ keeps earlier versions)
+├── scripts/            Analysis scripts and the Google Form builder
+├── figures/            Charts and result tables the scripts write
+├── web/                Web prototype (prototype.html)
+└── outputs/            Results the app logs while it runs (not committed)
+```
+
+Key files:
+
 | File | What it is |
 |---|---|
-| `app.py` | Streamlit interface |
-| `prototype.html` | Web prototype (pixel-style game): build your favorite, rate each ingredient 0–10, shape the flavor on a radar, then compare Claude's surprise sandwich with the closest menu sandwich. Open it in a browser, or use the published version at https://claude.ai/artifact/4k9Fh1BTCBfjpCyoC3uzVs |
-| `generator.py` | Data loading, prompt building, Claude calls, rule checking, comparisons, logging |
-| `prompts/surprise_v3.txt` | The sandwich-maker prompt (current): the surprise sandwich rule, exactly 1 bread, 1 protein and 1 cheese plus any number of condiments and produce |
-| `prompts/surprise_v2.txt` | Earlier prompt: exactly 1 bread, 1 protein, 1 cheese, 1 condiment, 1-2 produce |
-| `prompts/surprise_v1.txt` | Earlier prompt: 0-2 proteins, 1-2 condiments |
-| `data/ingredients_claude.csv` | Claude's 0–3 flavor scores for the 45 ingredients |
-| `data/menu.csv` | The Cheese Shop's menu as written: name, price, description and notes (add-ons like "make it fancy/stinky +2.5" and "bacon +2"). |
-| `data/cheese_shop_menu.csv` | The same menu split into ingredients from our list, with protein, cheese, condiments and produce in separate columns (`;` between items), plus price and allowed add-ons. The first row is the surprise sandwich and its rule. The app scores the fixed sandwiches to find the one closest to a person's taste; the surprise and the cheese of the week (CSOTW) are skipped because they change. The `notes` column records each substitution, like smoked cheddar scored as cheddar. |
-| `data/survey_sandwiches_employees.csv`, `data/survey_sandwiches_claude.csv` | Top 3 surprise sandwiches per survey respondent, from `recommend_from_survey.py` using employee or Claude ingredient scores. The script writes them to `figures/`; these are committed copies. |
-| `data/sandwich_preference.csv` | Preference survey: each person's 3 favorite sandwiches with flavor ratings, likes and dislikes, and adventurousness |
-| `scripts/create_preference_form.gs` | Google Apps Script that builds the new preference form: 3 favorite sandwiches, each ingredient rated 0–10 on salty, sweet, acidic, savory, fatty, crunchy and creamy. Run it at script.google.com (steps at the top of the file). |
-| `scripts/process_expert_form.py` | Google Form responses → expert data files |
-| `scripts/profiling_analysis.py` | Claude vs. employee flavor scores → charts and summary in `figures/` |
-| `scripts/flavor_map.py` | Flavor map: PCA "flavor plane" + k-means flavor classes (remote-sensing style), for employee or Claude scores |
-| `scripts/recommend_from_survey.py` | Surprise sandwich (no AI) for each `sandwich_preference.csv` respondent, one bread, protein, cheese, condiment and produce each (24,640 combos) |
-| `figures/` | Analysis charts (PNG) and `profiling_summary.txt`. The scripts also write SVG copies, which aren't committed. |
-| `outputs/*.csv` | Logged results (gitignored) |
+| `data/ingredients_claude.csv` | Claude's 0–3 flavor scores for the 45 ingredients on the line |
+| `data/cheese_shop_menu_original.csv` | The Cheese Shop menu as written, with prices and add-ons |
+| `data/cheese_shop_menu.csv` | That menu split into our ingredients, used for menu matching. Row 1 is the surprise sandwich and its rule |
+| `data/sandwich_preference.csv` | Preference survey responses |
+| `prompts/surprise_v3.txt` | Current prompt: the surprise sandwich rule |
+| `scripts/create_preference_form.gs` | Builds the new preference form in Google Forms |
+| `web/prototype.html` | Web prototype; published at https://claude.ai/artifact/4k9Fh1BTCBfjpCyoC3uzVs |
