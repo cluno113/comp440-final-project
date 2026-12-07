@@ -10,5 +10,7 @@ Inputs the app and scripts read.
 | `employee_ratings_new_ingredients.csv` | Employee 0–3 ratings of the 8 ingredients added after the main form (the 6 add-on cheeses, balsamic, red wine vinegar), in the same column format as the ingredient form's responses (`taleggio [Salty]`, …), so `scripts/process_expert_form.py` can read it. One row per employee |
 | `cheese_shop_menu.csv` | The same menu split into our ingredients: protein, cheese, condiments and produce in separate columns (`;` between items), price and allowed add-ons. Row 1 is the surprise sandwich and its rule. Used by `generator.py` and the prototype |
 | `sandwich_preference.csv` | Preference survey responses: each person's 3 favorite sandwiches, flavor ratings, likes and dislikes, adventurousness. Read by `scripts/recommend_from_survey.py` |
+| `Cheese Shop Ingredient Flavor Profiles (Responses) - Form Responses 1.csv` | The employee ingredient form responses (4 employees, no names). Pass it to the scripts together with `employee_ratings_new_ingredients.csv` |
+| `Sandwich Preference Survey (Responses) - Form Responses 1.csv` | The preference survey export; same responses as `sandwich_preference.csv` |
 
-Files `scripts/process_expert_form.py` creates here (not committed until the employee form is processed): `ingredients_expert.csv`, `expert_descriptions.csv`, `expert_agreement.csv`.
+Files `scripts/process_expert_form.py` creates here from those two employee files: `ingredients_expert.csv` (averaged 0–3 scores per ingredient), `expert_descriptions.csv` (most common describing words) and `expert_agreement.csv` (std dev across raters; blank for the 8 one-rater ingredients).
