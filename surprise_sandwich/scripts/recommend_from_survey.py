@@ -14,7 +14,7 @@ How it works
 
 Usage
     python scripts/recommend_from_survey.py "path/to/Cheese Shop Ingredient Flavor Profiles (Responses).csv" \
-        data/employee_ratings_new_cheeses.csv                                                       # employee profiles
+        data/employee_ratings_new_ingredients.csv                                                       # employee profiles
     python scripts/recommend_from_survey.py                                                                     # Claude's profiles
 
 Reads   data/sandwich_preference.csv, data/ingredients_claude.csv

@@ -9,7 +9,7 @@ The analogy:
 
 Usage:
     python scripts/flavor_map.py "path/to/Cheese Shop Ingredient Flavor Profiles (Responses).csv" \
-        data/employee_ratings_new_cheeses.csv                                                       # employee averages
+        data/employee_ratings_new_ingredients.csv                                                       # employee averages
     python scripts/flavor_map.py                                                                      # Claude's scores
 
 Writes (to figures/):

@@ -1,13 +1,13 @@
 person,rank,bread,fillings,closeness,score,liked_ingredients_used,target_salty,target_sweet,target_acidic,target_spicy,target_umami,target_fatty,target_crunchy,target_creamy,sandwich_salty,sandwich_sweet,sandwich_acidic,sandwich_spicy,sandwich_umami,sandwich_fatty,sandwich_crunchy,sandwich_creamy
 Shaylee,1,ciabatta,prosciutto; mozzarella; tomato-garlic confit; greens,0.875,0.905,prosciutto,2.33,1.33,0.67,0.67,1.33,1.67,1.67,2.0,3.0,1.0,1.0,1.0,2.0,2.0,2.0,2.0
 Shaylee,2,ciabatta,prosciutto; mozzarella; olive oil; cilantro,0.833,0.893,olive oil; prosciutto,2.33,1.33,0.67,0.67,1.33,1.67,1.67,2.0,3.0,1.0,1.0,1.0,2.0,3.0,2.0,2.0
-Shaylee,3,ciabatta,pecan chicken salad; cheddar; tomato-garlic confit; greens,0.889,0.889,,2.33,1.33,0.67,0.67,1.33,1.67,1.67,2.0,2.0,1.0,1.0,1.0,2.0,2.0,2.0,2.0
+Shaylee,3,ciabatta,pecan chicken salad; manchego; tomato-garlic confit; greens,0.889,0.889,,2.33,1.33,0.67,0.67,1.33,1.67,1.67,2.0,2.0,1.0,1.0,1.0,2.0,2.0,2.0,2.0
 Claire,1,ciabatta,house smoked ham; mozzarella; dijonnaise; cilantro,0.931,0.961,cilantro; mozzarella,2.0,1.33,1.67,0.67,2.0,2.33,2.0,1.67,2.0,1.0,2.0,1.0,2.0,2.0,2.0,2.0
 Claire,2,ciabatta,pecan chicken salad; manchego; dijonnaise; cilantro,0.931,0.946,cilantro,2.0,1.33,1.67,0.67,2.0,2.33,2.0,1.67,2.0,1.0,2.0,1.0,2.0,2.0,2.0,2.0
 Claire,3,ciabatta,sesame tuna salad; mozzarella; tomato-garlic confit; cilantro,0.903,0.933,cilantro; mozzarella,2.0,1.33,1.67,0.67,2.0,2.33,2.0,1.67,2.0,1.0,1.0,0.0,2.0,2.0,2.0,2.0
 Dino,1,baguette,house smoked ham; cheddar; olive oil; romaine,0.903,0.963,cheddar; olive oil; romaine,2.33,0.67,0.33,0.67,2.0,3.0,2.67,0.67,2.0,1.0,1.0,1.0,2.0,3.0,3.0,1.0
 Dino,2,ciabatta,house smoked ham; cheddar; olive oil; cucumber,0.903,0.963,cheddar; cucumber; olive oil,2.33,0.67,0.33,0.67,2.0,3.0,2.67,0.67,2.0,1.0,1.0,1.0,2.0,3.0,3.0,1.0
-Dino,3,baguette,mortadella; cheddar; olive oil; cilantro,0.889,0.949,cheddar; cilantro; olive oil,2.33,0.67,0.33,0.67,2.0,3.0,2.67,0.67,2.0,0.0,1.0,1.0,2.0,3.0,3.0,1.0
+Dino,3,ciabatta,mortadella; manchego; olive oil; romaine,0.889,0.949,olive oil; romaine,2.33,0.67,0.33,0.67,2.0,3.0,2.67,0.67,2.0,0.0,1.0,1.0,2.0,3.0,3.0,1.0
 Oscar,1,baguette,roast beef; manchego; tomato-garlic confit; romaine,0.736,0.826,roast beef; romaine,1.67,0.33,1.33,0.0,1.33,1.67,0.0,1.0,2.0,1.0,1.0,0.0,3.0,2.0,3.0,1.0
-Oscar,2,ciabatta,roast beef; gruyere; tomato-garlic confit; romaine,0.736,0.826,roast beef; romaine,1.67,0.33,1.33,0.0,1.33,1.67,0.0,1.0,2.0,1.0,1.0,0.0,3.0,2.0,3.0,1.0
-Oscar,3,ciabatta,roast beef; manchego; tomato-garlic confit; cilantro,0.778,0.823,roast beef,1.67,0.33,1.33,0.0,1.33,1.67,0.0,1.0,2.0,1.0,1.0,0.0,3.0,2.0,2.0,1.0
+Oscar,2,ciabatta,roast beef; cheddar; tomato-garlic confit; romaine,0.736,0.826,roast beef; romaine,1.67,0.33,1.33,0.0,1.33,1.67,0.0,1.0,2.0,1.0,1.0,0.0,3.0,2.0,3.0,1.0
+Oscar,3,ciabatta,roast beef; comte; tomato-garlic confit; cilantro,0.778,0.823,roast beef,1.67,0.33,1.33,0.0,1.33,1.67,0.0,1.0,2.0,1.0,1.0,0.0,3.0,2.0,2.0,1.0

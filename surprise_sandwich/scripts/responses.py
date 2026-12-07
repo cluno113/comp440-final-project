@@ -1,6 +1,6 @@
 """Read one or more employee rating CSVs (Google Form responses) as one table, one row per employee.
 
-The main ingredient form and data/employee_ratings_new_cheeses.csv (the 6 add-on cheeses, rated later) have
+The main ingredient form and data/employee_ratings_new_ingredients.csv (the 8 ingredients added later) have
 different columns, so their rows are stacked. Rows with the same first name are then merged into one row,
 so an employee who appears in both files counts as one rater. Rows without a name are kept as they are.
 """
