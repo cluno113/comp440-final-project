@@ -1,0 +1,922 @@
+<title>Surprise Sandwich</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;600;700&display=swap">
+<style>
+/* Layout: one centered "game cartridge" column on a deli-tile floor; chunky ink-bordered pixel panels with hard drop shadows. Deliberate single (light) look. */
+:root {
+  --tile: #cfe6d8;
+  --tile-2: #bcdcc9;
+  --ink: #2b2140;
+  --panel: #fffdf6;
+  --panel-2: #f3efe2;
+  --mustard: #f2b632;
+  --ketchup: #e0533d;
+  --pickle: #4f9a45;
+  --muted: #6b6180;
+  --claude: #d97757;
+  --display: "Press Start 2P", ui-monospace, "SF Mono", Menlo, monospace;
+  --body: "Pixelify Sans", ui-monospace, "SF Mono", Menlo, monospace;
+  --px: 8px;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body {
+  background: var(--tile) repeating-conic-gradient(var(--tile-2) 0 25%, var(--tile) 0 50%) 0 0 / 48px 48px;
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 17px;
+  line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 16px 48px;
+}
+.wrap { max-width: 1000px; margin: 0 auto; display: grid; gap: 18px; }
+h1, h2, h3, .display { font-family: var(--display); font-weight: 400; letter-spacing: 0.02em; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(16px, 3.4vw, 24px); line-height: 1.5; }
+h2 { font-size: clamp(13px, 2.4vw, 16px); line-height: 1.6; }
+h3 { font-size: 11px; line-height: 1.7; }
+p { margin: 0; }
+.muted { color: var(--muted); }
+.small { font-size: 15px; }
+img.sprite, canvas.sprite { image-rendering: pixelated; image-rendering: crisp-edges; display: block; max-width: 100%; }
+
+.panel { background: var(--panel); border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 18px; min-width: 0; }
+
+/* header */
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+.logo .display { font-size: 12px; line-height: 1.6; }
+nav { display: flex; flex-wrap: wrap; gap: 8px; }
+nav a { font-family: var(--display); font-size: 10px; color: var(--ink); text-decoration: none; padding: 10px 12px; border: 3px solid var(--ink); background: var(--panel); box-shadow: 3px 3px 0 var(--ink); }
+nav a[aria-current="page"] { background: var(--mustard); }
+nav a:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+.save-badge { font-size: 14px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.save-badge::before { content: ""; width: 10px; height: 10px; background: var(--muted); display: inline-block; }
+.save-badge.account::before { background: var(--pickle); }
+
+/* buttons */
+.btn { font-family: var(--display); font-size: 11px; line-height: 1.4; color: var(--ink); background: var(--mustard); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 12px 16px; cursor: pointer; }
+.btn:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--ink); }
+.btn:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn.ghost { background: var(--panel); }
+.btn.red { background: var(--ketchup); color: var(--panel); }
+.btn.claude { background: var(--claude); color: var(--panel); }
+:focus-visible { outline: 3px dashed var(--ketchup); outline-offset: 3px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.spread { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+
+/* hero */
+.hero { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center; }
+.hero-stack { display: flex; gap: 6px; align-items: flex-end; }
+.hero-stack img { width: 40px; animation: bob 1.2s steps(2) infinite; }
+.hero-stack img:nth-child(2) { animation-delay: 0.2s; }
+.hero-stack img:nth-child(3) { animation-delay: 0.4s; }
+.hero-stack img:nth-child(4) { animation-delay: 0.6s; }
+.hero-stack img:nth-child(5) { animation-delay: 0.8s; }
+@keyframes bob { 50% { transform: translateY(-6px); } }
+
+/* stage tracker */
+.stages { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.stage { font-family: var(--display); font-size: 9px; line-height: 1.6; padding: 8px; border: 3px solid var(--ink); background: var(--panel-2); color: var(--muted); }
+.stage.on { background: var(--mustard); color: var(--ink); }
+.stage.done { background: var(--pickle); color: var(--panel); }
+
+/* build */
+.build { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 18px; align-items: start; }
+.cat { display: grid; gap: 8px; }
+.cat + .cat { margin-top: 16px; }
+.cat-head { display: flex; align-items: baseline; gap: 10px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.card { display: grid; justify-items: center; gap: 4px; padding: 8px 6px; background: var(--panel); border: 3px solid var(--ink); cursor: pointer; font-family: var(--body); font-size: 14px; line-height: 1.2; color: var(--ink); text-align: center; min-height: 92px; }
+.card img { width: 48px; }
+.card:hover img { animation: bob 0.5s steps(2) infinite; }
+.card[aria-pressed="true"] { background: var(--mustard); box-shadow: inset 0 0 0 3px var(--panel); }
+.plate { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); display: grid; gap: 12px; justify-items: center; }
+.stack { display: flex; flex-direction: column; align-items: center; min-height: 200px; justify-content: flex-end; padding-top: 12px; }
+.stack img { width: calc(20 * var(--px)); margin-top: calc(-1 * var(--px)); position: relative; }
+.stack img.new { animation: drop 0.5s steps(6) both; }
+.plate-base { width: calc(24 * var(--px)); max-width: 100%; height: 10px; background: var(--ink); }
+@keyframes drop { 0% { transform: translateY(-160px); } 75% { transform: translateY(6px); } 100% { transform: none; } }
+.picklist { list-style: none; padding: 0; margin: 0; width: 100%; font-size: 15px; display: grid; gap: 2px; }
+.picklist li { display: flex; justify-content: space-between; gap: 8px; border-bottom: 2px dotted var(--tile-2); }
+.picklist span:first-child { color: var(--muted); }
+
+/* rate */
+.rate { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 22px; align-items: start; }
+.rate-hero { display: grid; justify-items: center; gap: 10px; text-align: center; }
+.rate-hero img { width: 144px; animation: bob 1s steps(2) infinite; }
+.pips { display: flex; gap: 6px; }
+.pip { width: 16px; height: 16px; border: 3px solid var(--ink); background: var(--panel); }
+.pip.done { background: var(--pickle); }
+.pip.on { background: var(--mustard); }
+.sliders { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 22px; }
+.slider { display: grid; gap: 4px; }
+.slider label { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; }
+.slider label .hint { font-weight: 400; color: var(--muted); font-size: 14px; }
+.slider output { font-family: var(--display); font-size: 11px; min-width: 2.5em; text-align: right; }
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: transparent; cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height: 10px; background: repeating-linear-gradient(90deg, var(--panel-2) 0 9%, var(--tile-2) 9% 10%); border: 3px solid var(--ink); }
+input[type="range"]::-moz-range-track { height: 4px; background: var(--panel-2); border: 3px solid var(--ink); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 22px; background: var(--mustard); border: 3px solid var(--ink); margin-top: -9px; border-radius: 0; }
+input[type="range"]::-moz-range-thumb { width: 14px; height: 18px; background: var(--mustard); border: 3px solid var(--ink); border-radius: 0; }
+.compare { display: grid; gap: 6px; }
+.cmp-row { display: grid; grid-template-columns: 80px minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 15px; }
+.bars { display: grid; gap: 3px; }
+.bar { height: 8px; background: var(--panel-2); border: 2px solid var(--ink); position: relative; }
+.bar i { position: absolute; inset: 0 auto 0 0; background: var(--mustard); }
+.bar.c i { background: var(--claude); }
+.legend { display: flex; gap: 14px; font-size: 14px; color: var(--muted); }
+.legend span::before { content: ""; display: inline-block; width: 12px; height: 8px; border: 2px solid var(--ink); margin-right: 6px; vertical-align: middle; background: var(--mustard); }
+.legend span.c::before { background: var(--claude); }
+.legend span.g::before { background: transparent; border-style: dashed; }
+.callout { background: var(--panel-2); border: 3px dashed var(--ink); padding: 12px; font-size: 15px; }
+
+/* radar */
+.shape { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 24px; align-items: center; }
+svg.radar { width: 100%; max-width: 420px; height: auto; touch-action: none; display: block; }
+svg.radar .ring { fill: none; stroke: var(--tile-2); stroke-width: 2; }
+svg.radar .spoke { stroke: var(--tile-2); stroke-width: 2; }
+svg.radar .lbl { font-family: var(--body); font-size: 14px; fill: var(--ink); font-weight: 600; }
+svg.radar .poly { fill: var(--mustard); fill-opacity: 0.55; stroke: var(--ink); stroke-width: 3; stroke-linejoin: miter; }
+svg.radar .poly.claude { fill: var(--claude); fill-opacity: 0.35; }
+svg.radar .ghost { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 5 4; }
+svg.radar .handle { fill: var(--panel); stroke: var(--ink); stroke-width: 3; cursor: grab; }
+svg.radar .handle:focus-visible, svg.radar .hit:focus-visible + .handle { fill: var(--ketchup); }
+svg.radar .hit { fill: transparent; cursor: grab; outline: none; }
+svg.radar .hit:focus + .handle { fill: var(--mustard); }
+.vals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 18px; font-size: 15px; }
+.vals div { display: flex; justify-content: space-between; border-bottom: 2px dotted var(--tile-2); }
+.vals b { font-family: var(--display); font-size: 10px; font-weight: 400; }
+
+/* results */
+.results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.rec { display: grid; gap: 12px; align-content: start; }
+.rec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tag { font-family: var(--display); font-size: 9px; line-height: 1.5; padding: 6px 8px; border: 3px solid var(--ink); background: var(--panel-2); }
+.tag.claude { background: var(--claude); color: var(--panel); }
+.tag.menu { background: var(--pickle); color: var(--panel); }
+.tag.fav { background: var(--mustard); }
+.tag.match { background: var(--panel-2); }
+.rec-stack { display: flex; justify-content: center; padding: 8px 0; min-height: 120px; align-items: flex-end; }
+.rec-stack canvas { width: 160px; }
+.ings { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.ings li { font-size: 14px; padding: 2px 8px; border: 2px solid var(--ink); background: var(--panel-2); }
+.meter { display: flex; align-items: center; gap: 10px; font-size: 15px; }
+.meter .bar { flex: 1; height: 14px; }
+.meter b { font-family: var(--display); font-size: 11px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.heart { font-family: var(--display); font-size: 10px; padding: 8px 10px; border: 3px solid var(--ink); background: var(--panel); cursor: pointer; color: var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+.heart[aria-pressed="true"] { background: var(--ketchup); color: var(--panel); }
+.heart svg { width: 14px; height: 14px; vertical-align: -2px; margin-right: 4px; }
+.thinking { display: grid; justify-items: center; gap: 12px; padding: 24px 0; text-align: center; }
+.thinking .hop { display: flex; gap: 8px; }
+.thinking .hop img { width: 36px; animation: bob 0.6s steps(2) infinite; }
+.thinking .hop img:nth-child(2) { animation-delay: 0.15s; }
+.thinking .hop img:nth-child(3) { animation-delay: 0.3s; }
+.taste-strip { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 18px; align-items: center; }
+
+/* gallery */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-family: var(--body); font-size: 15px; padding: 4px 10px; border: 3px solid var(--ink); background: var(--panel); cursor: pointer; color: var(--ink); }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.gcard { display: grid; gap: 10px; align-content: start; padding: 14px; }
+.gcard canvas { width: 120px; margin: 0 auto; }
+.gcard .name { font-weight: 700; font-size: 17px; }
+.empty { display: grid; justify-items: center; text-align: center; gap: 12px; padding: 30px 10px; }
+.empty img { width: 64px; }
+
+/* taste */
+.taste { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 24px; align-items: start; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 2px dotted var(--tile-2); }
+th { font-family: var(--display); font-size: 9px; font-weight: 400; }
+.tablewrap { overflow-x: auto; }
+.confirm { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+.note { font-size: 14px; color: var(--muted); }
+.err { color: var(--ketchup); font-weight: 600; }
+
+@media (max-width: 760px) {
+  .build, .rate, .shape, .results, .taste, .taste-strip { grid-template-columns: minmax(0, 1fr); }
+  .plate { position: static; order: -1; }
+  .sliders { grid-template-columns: minmax(0, 1fr); }
+  .stages { grid-template-columns: repeat(2, 1fr); }
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  :root { --px: 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <a class="logo" href="#play" aria-label="Surprise Sandwich home">
+      <img class="sprite" id="logo-img" width="36" alt="">
+      <span class="display">SURPRISE<br>SANDWICH</span>
+    </a>
+    <nav aria-label="Sections">
+      <a href="#play" data-view="play">Play</a>
+      <a href="#gallery" data-view="gallery">Gallery</a>
+      <a href="#taste" data-view="taste">My taste</a>
+    </nav>
+    <span class="save-badge" id="save-badge">Saved in this browser</span>
+  </header>
+  <main id="app"></main>
+  <p class="note">COMP 440 prototype · Ingredients from the St. Paul Cheese Shop line. Ingredient flavor scores are Claude's 0–3 ratings, shown on the same 0–10 scale you use.</p>
+</div>
+
+<script>
+/* ------------------------------------------------------------------ data */
+const RAW = `ciabatta,bread,1,0,0,0,0,1,2,0
+baguette,bread,1,0,0,0,0,0,3,0
+turkey,protein,1,0,0,0,1,1,0,0
+bacon,protein,3,1,0,0,3,3,2,0
+soppressata,protein,3,0,1,1,2,3,0,0
+mortadella,protein,2,0,0,0,2,3,0,1
+sesame tuna salad,protein,2,0,1,0,2,2,0,2
+roast beef,protein,2,0,0,0,3,1,0,0
+prosciutto,protein,3,1,0,0,2,2,0,0
+house smoked ham,protein,2,1,0,0,2,1,0,0
+chorizo cantimpalo,protein,2,0,1,2,2,3,0,0
+pecan chicken salad,protein,1,1,1,0,1,2,2,2
+sous vide egg,protein,1,0,0,0,2,2,0,3
+manchego,cheese,2,0,1,0,2,2,0,0
+cheddar,cheese,2,0,1,0,2,2,0,1
+double-cream brie,cheese,1,0,0,0,1,3,0,3
+comte,cheese,2,1,0,0,3,2,0,1
+chevre,cheese,1,0,2,0,0,2,0,3
+mozzarella,cheese,1,0,0,0,0,2,0,2
+gruyere,cheese,2,1,0,0,3,2,0,1
+sharp cheddar,cheese,2,0,2,0,2,2,0,0
+tomato jam,condiment,0,3,2,0,1,0,0,1
+mayonnaise,condiment,1,0,1,0,0,3,0,3
+dijonnaise,condiment,1,0,2,1,0,2,0,2
+house mustard,condiment,1,0,2,2,0,0,0,1
+fig jam,condiment,0,3,1,0,0,0,0,1
+cranberry chutney,condiment,0,3,2,0,0,0,0,1
+quince paste,condiment,0,3,1,0,0,0,0,1
+harissa,condiment,1,0,1,3,1,1,0,1
+tomato-garlic confit,condiment,1,1,1,0,2,2,0,1
+honey,condiment,0,3,0,0,0,0,0,1
+dijon mustard,condiment,1,0,2,2,0,0,0,1
+butter,condiment,1,0,0,0,0,3,0,2
+olive oil,condiment,0,0,0,1,0,3,0,0
+sriracha,condiment,1,1,1,3,1,0,0,1
+avocado,produce,0,0,0,0,0,2,0,3
+pickled onion,produce,0,1,3,0,0,0,2,0
+romaine,produce,0,0,0,0,0,0,3,0
+giardiniera,produce,1,0,3,2,0,1,3,0
+jalapeno,produce,0,0,1,3,0,0,2,0
+pickled carrot,produce,0,1,3,0,0,0,3,0
+cucumber,produce,0,0,0,0,0,0,3,0
+cilantro,produce,0,0,1,0,0,0,1,0
+greens,produce,0,0,0,1,0,0,2,0
+arugula,produce,0,0,0,2,0,0,2,0`;
+const CSV_DIMS = ["salty", "sweet", "acidic", "spicy", "savory", "fatty", "crunchy", "creamy"];
+const DIMS = ["salty", "sweet", "savory", "acidic", "spicy", "fatty", "crunchy", "creamy"];
+const HINTS = { salty: "", sweet: "", savory: "meaty, umami", acidic: "tangy, sour", spicy: "heat, bite", fatty: "rich", crunchy: "", creamy: "" };
+const CATS = [
+  { key: "bread", label: "Bread" }, { key: "protein", label: "Protein" }, { key: "cheese", label: "Cheese" },
+  { key: "condiment", label: "Condiment" }, { key: "produce", label: "Produce" },
+];
+const ING = RAW.trim().split("\n").map(line => {
+  const p = line.split(","); const c = {};
+  CSV_DIMS.forEach((d, i) => { c[d] = +p[i + 2]; });
+  return { name: p[0], cat: p[1], c };
+});
+const BY = Object.fromEntries(ING.map(i => [i.name, i]));
+const MENU = [
+  ["turkey club", "turkey;bacon;avocado;tomato jam;pickled onion;romaine;mayonnaise"],
+  ["the grinder", "turkey;soppressata;mortadella;manchego;giardiniera;dijonnaise"],
+  ["tuna banh mi", "sesame tuna salad;jalapeno;pickled carrot;cucumber;cilantro"],
+  ["roast beef", "roast beef;cheddar;pickled onion;house mustard"],
+  ["prosciutto + brie", "prosciutto;olive oil;double-cream brie"],
+  ["t-chut", "turkey;double-cream brie;cranberry chutney"],
+  ["house smoked ham", "house smoked ham;comte;butter"],
+  ["sweet chorizo", "chorizo cantimpalo;manchego;quince paste;harissa;greens;olive oil"],
+  ["pecan chicken salad", "pecan chicken salad;greens;olive oil"],
+  ["chevre", "chevre;tomato-garlic confit;greens"],
+  ["ham + swiss melt", "house smoked ham;comte"],
+  ["cheddar melt", "sharp cheddar;harissa"],
+  ["mozzarella melt", "mozzarella;tomato-garlic confit"],
+].map(([name, list]) => ({ name, items: list.split(";") }));
+
+const COLORS = {
+  ciabatta: "#d9a35b", baguette: "#c98a3f", turkey: "#e8c4a0", bacon: "#c0473a", soppressata: "#a33a3a",
+  mortadella: "#f0a3a8", "sesame tuna salad": "#d8c79a", "roast beef": "#8a3b32", prosciutto: "#e07a7a",
+  "house smoked ham": "#e89a8a", "chorizo cantimpalo": "#b8402e", "pecan chicken salad": "#e3cf9c",
+  "sous vide egg": "#f5d142", manchego: "#f0dc9a", cheddar: "#f2a93b", "double-cream brie": "#f6efd8",
+  comte: "#eccb6a", chevre: "#f4f4ea", mozzarella: "#f1efe2", gruyere: "#e8c262", "sharp cheddar": "#f09a2a",
+  "tomato jam": "#c8352e", mayonnaise: "#f6f0d0", dijonnaise: "#e6c65a", "house mustard": "#d6a92a",
+  "fig jam": "#7a3556", "cranberry chutney": "#a3203a", "quince paste": "#d9822b", harissa: "#b52a1e",
+  "tomato-garlic confit": "#d24b33", honey: "#f2b51e", "dijon mustard": "#d9b23a", butter: "#f7e08a",
+  "olive oil": "#a8b23a", sriracha: "#e2321f", avocado: "#7fb04a", "pickled onion": "#c25a9e",
+  romaine: "#6fbf55", giardiniera: "#e5a83a", jalapeno: "#3f8f3a", "pickled carrot": "#f08a2a",
+  cucumber: "#4f9a4a", cilantro: "#3f9a3a", greens: "#4a8f3e", arugula: "#3d7f3a",
+};
+
+/* ------------------------------------------------------------------ pixel sprites */
+const ICONS = {
+  bread: ["............", "...dddddd...", ".ddXXXXXXdd.", "dXXoXXXXoXXd", "dXXXXXXXXXXd", "dXXXXXoXXXXd", "dXXXXXXXXXXd", "dXXXXXXXXXXd", ".dddddddddd.", "............"],
+  protein: ["............", "...dddddd...", "..dXXXXXXd..", ".dXXoXXoXXd.", ".dXoXXXXXXd.", ".dXXXXoXXXd.", ".dXXoXXXXXd.", "..dXXXXXXd..", "...dddddd...", "............"],
+  cheese: ["............", ".........dd.", "......ddXXd.", "...ddXXXXXd.", ".ddXXXXXXXd.", "dXXoXXXoXXd.", "dXXXXXXXXXd.", "dXoXXXXXoXd.", "ddddddddddd.", "............"],
+  condiment: ["....dddd....", "....dHHd....", "...dddddd...", "..dXXXXXXd..", "..dXoXXXXd..", "..dXoXXXXd..", "..dXXXXXXd..", "..dXXXXXXd..", "...dddddd...", "............"],
+  produce: [".........dd.", ".......ddXd.", ".....ddXXXd.", "...ddXXoXd..", "..dXXXoXXd..", ".dXXXoXXd...", ".dXXoXXd....", ".dXoddd.....", ".dd.........", "d..........."],
+};
+const LAYERS = {
+  top: [".....dddddddddd.....", "...ddXXXoXXXXoXXXdd.", "..dXXXXXXXXoXXXXXXd.", ".dXXXXXXXXXXXXXXXXd.", "dXXXXXXXXXXXXXXXXXXd"],
+  bread: ["dXXXXXXXXXXXXXXXXXXd", "dXXXXXXXXXXXXXXXXXXd", ".dddddddddddddddddd."],
+  protein: [".dXXXd..dXXXXd.dXXd.", "dXXoXXXXXXoXXXXXXXXd", ".dddddddddddddddddd."],
+  cheese: ["dXXXXXXXXXXXXXXXXXXd", "dXXoXXXXXXXXoXXXXXXd", ".dXd...dXd.....dXd.."],
+  condiment: ["..dXXXXXXXXXXXXXXd..", ".dXXXoXXXXXXXoXXXXd."],
+  produce: ["dXd.dXXd.dXd..dXXd.d", "dXXXXoXXXXXXXXoXXXXd", ".ddddddddddddddddddd"],
+};
+function mix(hex, target, t) {
+  const a = parseInt(hex.slice(1), 16), b = parseInt(target.slice(1), 16);
+  const ch = (x, s) => (x >> s) & 255;
+  const m = s => Math.round(ch(a, s) + (ch(b, s) - ch(a, s)) * t);
+  return "rgb(" + m(16) + "," + m(8) + "," + m(0) + ")";
+}
+function paint(ctx, grid, base, ox, oy) {
+  const pal = { X: base, o: mix(base, "#ffffff", 0.4), d: mix(base, "#2b2140", 0.6), H: "#8d8f9a" };
+  grid.forEach((row, y) => [...row].forEach((ch, x) => {
+    if (ch === ".") return;
+    ctx.fillStyle = pal[ch]; ctx.fillRect(ox + x, oy + y, 1, 1);
+  }));
+}
+const spriteCache = {};
+function spriteURL(grid, base) {
+  const key = grid.join("|") + base;
+  if (spriteCache[key]) return spriteCache[key];
+  const cv = document.createElement("canvas");
+  cv.width = grid[0].length; cv.height = grid.length;
+  paint(cv.getContext("2d"), grid, base, 0, 0);
+  return (spriteCache[key] = cv.toDataURL());
+}
+const iconURL = name => spriteURL(ICONS[BY[name].cat], COLORS[name] || "#cccccc");
+const layerURL = (name, top) => spriteURL(top ? LAYERS.top : LAYERS[BY[name].cat], COLORS[name] || "#cccccc");
+
+/* layers bottom -> top for a sandwich {bread, protein, cheese, condiment, produce[]} */
+function layerOrder(s) {
+  return [s.condiment, s.protein, s.cheese, ...(s.produce || [])].filter(Boolean);
+}
+function stackCanvas(s) {
+  const fill = layerOrder(s);
+  const grids = [];
+  if (s.bread) grids.push([LAYERS.bread, s.bread]);
+  fill.forEach(n => grids.push([LAYERS[BY[n].cat], n]));
+  if (s.bread) grids.push([LAYERS.top, s.bread]);
+  const h = grids.reduce((a, [g]) => a + g.length - 1, 1) + 1;
+  const cv = document.createElement("canvas");
+  cv.width = 20; cv.height = h; cv.className = "sprite";
+  const ctx = cv.getContext("2d");
+  let y = h;
+  grids.forEach(([g, n]) => { y -= g.length - 1; paint(ctx, g, COLORS[n] || "#ccc", 0, y - 1); });
+  cv.setAttribute("role", "img");
+  cv.setAttribute("aria-label", "Pixel sandwich: " + [s.bread, ...fill].filter(Boolean).join(", "));
+  return cv;
+}
+
+/* ------------------------------------------------------------------ dom helper */
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid.nodeType ? kid : String(kid));
+  return el;
+}
+const svgNS = "http://www.w3.org/2000/svg";
+function s(tag, attrs) { const el = document.createElementNS(svgNS, tag); for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, v); return el; }
+const heartIcon = () => { const e = s("svg", { viewBox: "0 0 7 6", "aria-hidden": "true" }); e.append(s("path", { d: "M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z", fill: "currentColor" })); return e; };
+
+/* ------------------------------------------------------------------ math */
+const r1 = x => Math.round(x * 10) / 10;
+const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+function score(name, dim) {           // 0-10: your own rating if you gave one, else Claude's 0-3 scaled
+  const mine = S.ratings[name];
+  if (mine && mine[dim] != null) return mine[dim];
+  return BY[name] ? BY[name].c[dim] * 10 / 3 : 0;
+}
+function sandwichProfile(names) {      // same rule as generator.py: strongest ingredient per flavor
+  return DIMS.map(d => r1(Math.max(0, ...names.filter(n => BY[n]).map(n => score(n, d)))));
+}
+function closeness(p, t) { return 1 - p.reduce((a, v, i) => a + Math.abs(v - t[i]), 0) / p.length / 10; }
+const allNames = sw => [sw.bread, sw.protein, sw.cheese, sw.condiment, ...(sw.produce || [])].filter(Boolean);
+
+/* ------------------------------------------------------------------ persisted state */
+const LS_KEY = "surprise-sandwich-v1";
+function blank() { return { profile: null, sessions: [], gallery: [], ratings: {} }; }
+function normalize(d) {
+  const b = blank();
+  if (!d || typeof d !== "object") return b;
+  if (Array.isArray(d.profile) && d.profile.length === DIMS.length) b.profile = d.profile.map(Number);
+  if (Array.isArray(d.sessions)) b.sessions = d.sessions.slice(-30);
+  if (Array.isArray(d.gallery)) b.gallery = d.gallery.slice(-60);
+  if (d.ratings && typeof d.ratings === "object") b.ratings = d.ratings;
+  return b;
+}
+let S = blank();
+try { S = normalize(JSON.parse(localStorage.getItem(LS_KEY))); } catch (e) { S = blank(); }
+let dbRef = null, writeChain = Promise.resolve();
+function persist() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) { /* storage blocked */ }
+  if (!dbRef) return;
+  const body = JSON.parse(JSON.stringify(S));
+  writeChain = writeChain.then(() => dbRef.set(body)).catch(e => {
+    if (e && e.code === "invalid_argument") { dbRef = null; setBadge(false); }
+  });
+}
+function setBadge(account) {
+  const b = document.getElementById("save-badge");
+  b.textContent = account ? "Saved to your Claude account" : "Saved in this browser";
+  b.classList.toggle("account", account);
+}
+async function initStore() {
+  if (!window.claude || typeof window.claude.use !== "function") return;
+  try {
+    const [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+    if (!db || !user) return;
+    const uid = await user.id();
+    if (!uid) return;
+    const ref = db.doc("data/users/" + uid + "/surprise");
+    const snap = await Promise.race([ref.get(), new Promise((_, rej) => setTimeout(() => rej({ code: "timeout" }), 10000))]);
+    if (snap.exists) { S = normalize(snap.data()); try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} }
+    dbRef = ref; setBadge(true);
+    if (!snap.exists && (S.gallery.length || S.profile)) persist();
+    route();
+  } catch (e) { /* keep browser storage */ }
+}
+const samplePromise = (window.claude && typeof window.claude.use === "function") ? window.claude.use("sample").catch(() => null) : Promise.resolve(null);
+
+function effectiveProfile() {
+  if (!S.profile) return null;
+  const liked = S.gallery.filter(g => g.liked && Array.isArray(g.profile));
+  if (!liked.length) return S.profile.slice();
+  const w = Math.min(0.4, 0.1 * liked.length);
+  const avg = DIMS.map((_, i) => liked.reduce((a, g) => a + g.profile[i], 0) / liked.length);
+  return S.profile.map((v, i) => r1((1 - w) * v + w * avg[i]));
+}
+function addToGallery(kind, name, sw, extra) {
+  const entry = Object.assign({
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    ts: new Date().toISOString(), kind, name,
+    bread: sw.bread, protein: sw.protein, cheese: sw.cheese, condiment: sw.condiment, produce: sw.produce || [],
+    profile: sandwichProfile(allNames(sw)), liked: false,
+  }, extra || {});
+  S.gallery.push(entry);
+  if (S.gallery.length > 60) S.gallery = S.gallery.slice(-60);
+  return entry;
+}
+
+/* ------------------------------------------------------------------ game state (this visit only) */
+let G = freshGame();
+function freshGame() {
+  return { step: "build", picks: {}, lastPick: null, rateIdx: 0, rateVals: {}, locked: false, radar: null, result: null };
+}
+const KIND_LABEL = { favorite: "Your favorite", claude: "Claude's pick", menu: "Cheese Shop menu", match: "Flavor match" };
+
+/* ------------------------------------------------------------------ router */
+const app = document.getElementById("app");
+function route() {
+  const v = ["play", "gallery", "taste"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "play";
+  document.querySelectorAll("nav a").forEach(a => { if (a.dataset.view === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  app.replaceChildren(v === "gallery" ? viewGallery() : v === "taste" ? viewTaste() : viewPlay());
+}
+window.addEventListener("hashchange", () => { route(); window.scrollTo(0, 0); });
+
+/* ------------------------------------------------------------------ play */
+function viewPlay() {
+  const steps = ["build", "rate", "shape", "results"];
+  const names = ["1 · Build", "2 · Rate", "3 · Shape", "4 · Your sandwich"];
+  const at = steps.indexOf(G.step);
+  const n = S.gallery.length;
+  const hero = h("section", { class: "panel hero" },
+    h("div", { class: "hero-stack", "aria-hidden": "true" },
+      ["baguette", "prosciutto", "comte", "fig jam", "arugula"].map(x => h("img", { class: "sprite", src: iconURL(x), alt: "" }))),
+    h("div", { style: "display:grid;gap:8px" },
+      h("h1", {}, "Build it. Rate it. Get surprised."),
+      h("p", {}, "Make your favorite sandwich from the Cheese Shop line, tell us how each layer tastes, then shape the flavor you're after. Claude and the shop's menu each answer with a sandwich to order."),
+      n ? h("p", { class: "muted small" }, "Welcome back. You have " + n + " sandwich" + (n === 1 ? "" : "es") + " in your gallery, and your taste profile carries over into this round.") : null));
+  const tracker = h("div", { class: "stages", role: "list", "aria-label": "Progress" },
+    names.map((nm, i) => h("div", { class: "stage" + (i === at ? " on" : i < at ? " done" : ""), role: "listitem", "aria-current": i === at ? "step" : null }, nm)));
+  const body = G.step === "build" ? stepBuild() : G.step === "rate" ? stepRate() : G.step === "shape" ? stepShape() : stepResults();
+  return h("div", { class: "wrap" }, hero, tracker, body);
+}
+
+function stepBuild() {
+  const picked = Object.keys(G.picks).length;
+  const cats = CATS.map(c => h("div", { class: "cat" },
+    h("div", { class: "cat-head" }, h("h3", {}, c.label), h("span", { class: "muted small" }, G.picks[c.key] ? G.picks[c.key] : "pick 1")),
+    h("div", { class: "cards" }, ING.filter(i => i.cat === c.key).map(i => h("button", {
+      class: "card", type: "button", "aria-pressed": G.picks[c.key] === i.name ? "true" : "false",
+      onclick: () => { G.picks[c.key] = i.name; G.lastPick = i.name; route(); },
+    }, h("img", { class: "sprite", src: iconURL(i.name), alt: "" }), i.name)))));
+  const sw = { bread: G.picks.bread, protein: G.picks.protein, cheese: G.picks.cheese, condiment: G.picks.condiment, produce: G.picks.produce ? [G.picks.produce] : [] };
+  const imgs = [];
+  if (sw.bread) imgs.push([sw.bread, true]);
+  layerOrder(sw).slice().reverse().forEach(n => imgs.push([n, false]));
+  if (sw.bread) imgs.push([sw.bread, false]);
+  const stack = h("div", { class: "stack", "aria-label": "Your sandwich so far" },
+    imgs.map(([n, top]) => h("img", { class: "sprite" + (n === G.lastPick && (!top || n === G.picks.bread) ? " new" : ""), src: layerURL(n, top), alt: "" })));
+  G.lastPick = null;
+  return h("section", { class: "panel" },
+    h("div", { class: "spread" }, h("h2", {}, "Build your favorite sandwich"), h("span", { class: "muted small" }, picked + " of 5 layers")),
+    h("p", { class: "muted", style: "margin:6px 0 16px" }, "Choose one ingredient from each part of the Cheese Shop line. Next you'll rate how each one tastes."),
+    h("div", { class: "build" },
+      h("div", {}, cats),
+      h("aside", { class: "plate panel", style: "box-shadow:4px 4px 0 var(--ink)" },
+        stack, h("div", { class: "plate-base" }),
+        h("ul", { class: "picklist" }, CATS.map(c => h("li", {}, h("span", {}, c.label), h("span", {}, G.picks[c.key] || "—")))),
+        h("button", { class: "btn", type: "button", disabled: picked < 5, onclick: () => { G.step = "rate"; G.rateIdx = 0; G.locked = false; loadRateVals(); route(); window.scrollTo(0, 0); } }, picked < 5 ? "Pick " + (5 - picked) + " more" : "Rate my layers"))));
+}
+
+function rateOrder() { return CATS.map(c => G.picks[c.key]); }
+function loadRateVals() {
+  const name = rateOrder()[G.rateIdx];
+  const prev = S.ratings[name];
+  G.rateVals = Object.fromEntries(DIMS.map(d => [d, prev && prev[d] != null ? prev[d] : 0]));
+}
+function stepRate() {
+  const order = rateOrder();
+  const name = order[G.rateIdx];
+  const ing = BY[name];
+  const hadPrev = !!S.ratings[name];
+  const sliders = h("div", { class: "sliders" }, DIMS.map(d => {
+    const out = h("output", { for: "r-" + d }, G.rateVals[d]);
+    return h("div", { class: "slider" },
+      h("label", { for: "r-" + d }, h("span", {}, cap(d), " ", HINTS[d] ? h("span", { class: "hint" }, "(" + HINTS[d] + ")") : null), out),
+      h("input", { type: "range", id: "r-" + d, min: 0, max: 10, step: 1, value: G.rateVals[d], disabled: G.locked,
+        oninput: e => { G.rateVals[d] = +e.target.value; out.textContent = e.target.value; } }));
+  }));
+  let reveal = null;
+  if (G.locked) {
+    const diffs = DIMS.map(d => ({ d, me: G.rateVals[d], cl: r1(ing.c[d] * 10 / 3) }));
+    const big = diffs.slice().sort((a, b) => Math.abs(b.me - b.cl) - Math.abs(a.me - a.cl))[0];
+    reveal = h("div", { class: "compare callout" },
+      h("div", { class: "spread" }, h("h3", {}, "You vs. Claude"), h("div", { class: "legend" }, h("span", {}, "You"), h("span", { class: "c" }, "Claude"))),
+      diffs.map(x => h("div", { class: "cmp-row" }, h("span", {}, cap(x.d)),
+        h("div", { class: "bars" }, h("div", { class: "bar" }, h("i", { style: "width:" + x.me * 10 + "%" })), h("div", { class: "bar c" }, h("i", { style: "width:" + x.cl * 10 + "%" }))),
+        h("span", { class: "small muted" }, x.me + " / " + x.cl))),
+      h("p", { class: "small" }, Math.abs(big.me - big.cl) < 2
+        ? "You and Claude taste " + name + " almost the same way."
+        : "Biggest gap: you rated " + name + " " + big.me + " for " + big.d + ", Claude rated it " + big.cl + ". Your ratings are the ones used for your sandwich."));
+  }
+  const last = G.rateIdx === order.length - 1;
+  return h("section", { class: "panel" },
+    h("div", { class: "spread" }, h("h2", {}, "How does each layer taste?"),
+      h("div", { class: "pips", "aria-label": "Ingredient " + (G.rateIdx + 1) + " of 5" }, order.map((_, i) => h("span", { class: "pip" + (i < G.rateIdx ? " done" : i === G.rateIdx ? " on" : "") })))),
+    h("p", { class: "muted", style: "margin:6px 0 16px" }, "Slide each flavor from 0 (none) to 10 (the strongest it gets)."),
+    h("div", { class: "rate" },
+      h("div", { class: "rate-hero" },
+        h("img", { class: "sprite", src: iconURL(name), alt: "" }),
+        h("span", { class: "tag" }, cap(ing.cat)),
+        h("h2", {}, name),
+        hadPrev && !G.locked ? h("p", { class: "small muted" }, "Sliders start at your ratings from last time.") : null),
+      h("div", { style: "display:grid;gap:16px" }, sliders, reveal,
+        h("div", { class: "row" },
+          G.rateIdx > 0 && !G.locked ? h("button", { class: "btn ghost", type: "button", onclick: () => { G.rateIdx--; G.locked = false; loadRateVals(); route(); } }, "Back") : null,
+          !G.locked
+            ? h("button", { class: "btn", type: "button", onclick: () => { S.ratings[name] = Object.assign({}, G.rateVals); G.locked = true; persist(); route(); } }, "Lock in rating")
+            : h("button", { class: "btn", type: "button", onclick: () => {
+                if (last) { G.radar = sandwichProfile(rateOrder()); G.step = "shape"; }
+                else { G.rateIdx++; G.locked = false; loadRateVals(); }
+                route(); window.scrollTo(0, 0);
+              } }, last ? "Shape the flavor" : "Next ingredient")))));
+}
+
+/* radar */
+const RC = 180, RR = 120;
+function ang(i) { return -Math.PI / 2 + i * 2 * Math.PI / DIMS.length; }
+function pt(i, v) { return [RC + RR * v / 10 * Math.cos(ang(i)), RC + RR * v / 10 * Math.sin(ang(i))]; }
+function polyPts(vals) { return vals.map((v, i) => pt(i, v).map(n => n.toFixed(1)).join(",")).join(" "); }
+function radarBase(label) {
+  const svg = s("svg", { class: "radar", viewBox: "-56 -8 472 376", role: "img", "aria-label": label });
+  [2, 4, 6, 8, 10].forEach(v => svg.append(s("polygon", { class: "ring", points: polyPts(DIMS.map(() => v)) })));
+  DIMS.forEach((d, i) => {
+    const [x, y] = pt(i, 10); svg.append(s("line", { class: "spoke", x1: RC, y1: RC, x2: x, y2: y }));
+    const [lx, ly] = pt(i, 12.6);
+    const t = s("text", { class: "lbl", x: lx, y: ly + 5, "text-anchor": Math.abs(lx - RC) < 4 ? "middle" : lx > RC ? "start" : "end" });
+    t.textContent = cap(d); svg.append(t);
+  });
+  return svg;
+}
+function radarStatic(series, label) {
+  const svg = radarBase(label);
+  series.forEach(({ vals, cls }) => { if (vals) svg.append(s("polygon", { class: cls, points: polyPts(vals) })); });
+  return svg;
+}
+function radarEditor(vals, ghost, onChange) {
+  const svg = radarBase("Drag the points to set how much each flavor should shine");
+  if (ghost) svg.append(s("polygon", { class: "ghost", points: polyPts(ghost) }));
+  const poly = s("polygon", { class: "poly", points: polyPts(vals) });
+  svg.append(poly);
+  const knobs = DIMS.map((d, i) => {
+    const hit = s("circle", { class: "hit", r: 20, tabindex: 0, role: "slider", "aria-label": cap(d), "aria-valuemin": 0, "aria-valuemax": 10, "aria-valuenow": vals[i] });
+    const knob = s("circle", { class: "handle", r: 9 });
+    svg.append(hit, knob);
+    return { hit, knob };
+  });
+  function place() {
+    poly.setAttribute("points", polyPts(vals));
+    knobs.forEach(({ hit, knob }, i) => {
+      const [x, y] = pt(i, vals[i]);
+      [hit, knob].forEach(c => { c.setAttribute("cx", x); c.setAttribute("cy", y); });
+      hit.setAttribute("aria-valuenow", vals[i]);
+    });
+  }
+  function set(i, v) { v = Math.max(0, Math.min(10, Math.round(v))); if (v !== vals[i]) { vals[i] = v; place(); onChange(i, v); } }
+  knobs.forEach(({ hit }, i) => {
+    hit.addEventListener("pointerdown", e => {
+      e.preventDefault(); hit.setPointerCapture(e.pointerId); hit.focus();
+      const move = ev => {
+        const m = svg.getScreenCTM().inverse();
+        const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m);
+        const proj = (p.x - RC) * Math.cos(ang(i)) + (p.y - RC) * Math.sin(ang(i));
+        set(i, proj / RR * 10);
+      };
+      const up = () => { hit.removeEventListener("pointermove", move); hit.removeEventListener("pointerup", up); hit.removeEventListener("pointercancel", up); };
+      hit.addEventListener("pointermove", move); hit.addEventListener("pointerup", up); hit.addEventListener("pointercancel", up);
+    });
+    hit.addEventListener("keydown", e => {
+      const k = e.key;
+      if (k === "ArrowUp" || k === "ArrowRight") { e.preventDefault(); set(i, vals[i] + 1); }
+      else if (k === "ArrowDown" || k === "ArrowLeft") { e.preventDefault(); set(i, vals[i] - 1); }
+      else if (k === "Home") { e.preventDefault(); set(i, 0); }
+      else if (k === "End") { e.preventDefault(); set(i, 10); }
+    });
+  });
+  place();
+  return svg;
+}
+
+function stepShape() {
+  const ghost = effectiveProfile();
+  const valEls = {};
+  const vals = h("div", { class: "vals" }, DIMS.map((d, i) => { valEls[i] = h("b", {}, G.radar[i]); return h("div", {}, h("span", {}, cap(d)), valEls[i]); }));
+  const editor = radarEditor(G.radar, ghost, (i, v) => { valEls[i].textContent = v; });
+  return h("section", { class: "panel" },
+    h("h2", {}, "Shape the flavor"),
+    h("p", { class: "muted", style: "margin:6px 0 16px" }, "The chart starts from your layer ratings: each flavor at its strongest ingredient. Drag the points to say how much each flavor should shine in the sandwich you want. Arrow keys work too."),
+    h("div", { class: "shape" },
+      editor,
+      h("div", { style: "display:grid;gap:16px" },
+        vals,
+        h("div", { class: "legend" }, h("span", {}, "This round"), ghost ? h("span", { class: "g" }, "Your saved taste") : null),
+        ghost ? h("p", { class: "small" }, "Your new profile blends this round (60%) with your saved taste (40%), plus a little weight from sandwiches you've liked.") : h("p", { class: "small" }, "This is your first round, so this shape becomes your taste profile."),
+        h("div", { class: "row" },
+          h("button", { class: "btn ghost", type: "button", onclick: () => { G.step = "rate"; G.rateIdx = 4; G.locked = false; loadRateVals(); route(); } }, "Back"),
+          h("button", { class: "btn", type: "button", onclick: finishRound }, "Find my sandwich")))));
+}
+
+function finishRound() {
+  const before = effectiveProfile();
+  const radar = G.radar.slice();
+  S.profile = S.profile ? S.profile.map((v, i) => r1(0.6 * radar[i] + 0.4 * v)) : radar.slice();
+  const fav = { bread: G.picks.bread, protein: G.picks.protein, cheese: G.picks.cheese, condiment: G.picks.condiment, produce: [G.picks.produce] };
+  addToGallery("favorite", "Your favorite", fav);
+  const target = effectiveProfile();
+  S.sessions.push({ ts: new Date().toISOString(), radar, profile: target, favorite: allNames(fav) });
+  if (S.sessions.length > 30) S.sessions = S.sessions.slice(-30);
+  // Cheese Shop menu: closest staff-designed sandwich to the target
+  const ranked = MENU.map(m => ({ m, c: closeness(sandwichProfile(m.items), target) })).sort((a, b) => b.c - a.c);
+  const top = ranked[0].m;
+  const menuSw = splitMenu(top.items);
+  const menuEntry = addToGallery("menu", top.name, menuSw, { closeness: ranked[0].c, items: top.items, profile: sandwichProfile(top.items) });
+  G.result = { before, target, fav, menu: menuEntry, claude: { state: "thinking" } };
+  G.step = "results";
+  persist();
+  route(); window.scrollTo(0, 0);
+  askClaude(false);
+}
+function splitMenu(items) {
+  const sw = { bread: null, protein: null, cheese: null, condiment: null, produce: [], extra: [] };
+  items.forEach(n => {
+    const c = BY[n] && BY[n].cat;
+    if (c === "produce") sw.produce.push(n);
+    else if (c && !sw[c]) sw[c] = n;
+    else sw.extra.push(n);
+  });
+  sw.bread = "baguette";
+  return sw;
+}
+
+/* Claude */
+let claudeCtl = null;
+function buildPrompt(target) {
+  const list = CATS.map(c => c.label.toUpperCase() + "\n" + ING.filter(i => i.cat === c.key)
+    .map(i => "- " + i.name + ": " + DIMS.map(d => d + " " + i.c[d]).join(", ")).join("\n")).join("\n\n");
+  const fav = allNames(G.result.fav).map(n => "- " + n + ": " + DIMS.map(d => d + " " + score(n, d)).join(", ")).join("\n");
+  const liked = S.gallery.filter(g => g.liked).slice(-5).map(g => "- " + g.name + ": " + allNames(g).join(", ")).join("\n") || "- none yet";
+  const given = S.gallery.filter(g => g.kind === "claude").slice(-6).map(g => "- " + allNames(g).join(", ")).join("\n") || "- none yet";
+  return [
+    "You are a sandwich maker at the St. Paul Cheese Shop, famous for the \"surprise!\" sandwich. Build ONE sandwich for this customer using ONLY the ingredients listed below, spelled exactly as written.",
+    "Rules: exactly 1 bread, 1 protein, 1 cheese, 1 condiment, and 1-2 produce. Think about balance and contrast, not only matching numbers.",
+    "Customer's target flavor profile (0-10, how much each flavor should shine in the whole sandwich):\n" + DIMS.map((d, i) => d + " " + target[i]).join(", "),
+    "The favorite sandwich they just built, with their own 0-10 ratings of each ingredient:\n" + fav,
+    "Sandwiches they liked before:\n" + liked,
+    "Sandwiches you already gave them (make something different):\n" + given,
+    "Ingredients available today (flavor scores 0-3):\n" + list,
+    'Reply with only JSON: {"name": "short fun name", "bread": "...", "protein": "...", "cheese": "...", "condiment": "...", "produce": ["..."], "why": "2-3 sentences to the customer on why this fits them"}',
+  ].join("\n\n");
+}
+function validate(o) {
+  if (!o || typeof o !== "object") return null;
+  const pick = (v, cat) => { const n = String(v || "").trim().toLowerCase(); return BY[n] && BY[n].cat === cat ? n : null; };
+  const sw = { bread: pick(o.bread, "bread"), protein: pick(o.protein, "protein"), cheese: pick(o.cheese, "cheese"), condiment: pick(o.condiment, "condiment") };
+  const prod = (Array.isArray(o.produce) ? o.produce : [o.produce]).map(p => pick(p, "produce")).filter(Boolean);
+  sw.produce = [...new Set(prod)].slice(0, 2);
+  if (!sw.bread || !sw.protein || !sw.cheese || !sw.condiment || !sw.produce.length) return null;
+  return sw;
+}
+function flavorMatch(target) {         // no-AI fallback: best of 2 x 11 x 8 x 14 x 10 combos
+  const by = c => ING.filter(i => i.cat === c).map(i => i.name);
+  const seen = new Set(S.gallery.filter(g => g.kind === "match").map(g => allNames(g).join("|")));
+  let best = null;
+  for (const b of by("bread")) for (const p of by("protein")) for (const c of by("cheese")) for (const k of by("condiment")) for (const v of by("produce")) {
+    const names = [b, p, c, k, v];
+    if (seen.has(names.join("|"))) continue;
+    const sc = closeness(sandwichProfile(names), target);
+    if (!best || sc > best.sc) best = { sc, sw: { bread: b, protein: p, cheese: c, condiment: k, produce: [v] } };
+  }
+  return best;
+}
+const ERR_COPY = {
+  not_granted: "Claude isn't turned on for this page.", sampling_disabled: "Claude isn't available on this account.",
+  rate_limited: "Claude is busy or you've hit a usage limit. Try again in a minute.", session_expired: "Sign in to claude.ai again to use Claude.",
+  invalid_json: "Claude's answer came back in the wrong format.", bad_sandwich: "Claude's sandwich broke the rules (1 bread, 1 protein, 1 cheese, 1 condiment, 1–2 produce).",
+  unavailable: "Claude can't be reached from this view.",
+};
+async function askClaude(fresh) {
+  const R = G.result;
+  if (!R) return;
+  if (claudeCtl) claudeCtl.abort();
+  const ctl = claudeCtl = new AbortController();
+  R.claude = { state: "thinking" }; refreshResults();
+  const sample = await samplePromise;
+  const fallback = code => {
+    const m = flavorMatch(R.target);
+    const entry = m ? addToGallery("match", "Flavor match", m.sw, { closeness: m.sc }) : null;
+    R.claude = { state: "fallback", code, entry, retry: !["not_granted", "sampling_disabled", "unavailable", "capability_disabled", "not_declared"].includes(code) };
+    persist(); refreshResults();
+  };
+  if (!sample) return fallback("unavailable");
+  try {
+    const opts = { signal: ctl.signal };
+    if (fresh) opts.cache = false;
+    const out = await sample.json(buildPrompt(R.target), opts);
+    if (ctl.signal.aborted) return;
+    const sw = validate(out);
+    if (!sw) return fallback("bad_sandwich");
+    const name = String(out.name || "Claude's surprise").slice(0, 60);
+    const entry = addToGallery("claude", name, sw, { why: String(out.why || "").slice(0, 600), closeness: closeness(sandwichProfile(allNames(sw)), R.target) });
+    R.claude = { state: "done", entry };
+    persist(); refreshResults();
+  } catch (e) {
+    if (e && e.code === "cancelled") return;
+    fallback((e && e.code) || "upstream_error");
+  }
+}
+
+function recCard(kind, entry, extra) {
+  const heart = h("button", { class: "heart", type: "button", "aria-pressed": entry.liked ? "true" : "false",
+    onclick: () => { entry.liked = !entry.liked; heart.setAttribute("aria-pressed", entry.liked ? "true" : "false"); heart.lastChild.textContent = entry.liked ? "Liked" : "Like"; persist(); } },
+    heartIcon(), h("span", {}, entry.liked ? "Liked" : "Like"));
+  const items = entry.items || allNames(entry);
+  return h("article", { class: "panel rec" },
+    h("div", { class: "rec-head" }, h("span", { class: "tag " + kind }, KIND_LABEL[entry.kind]), heart),
+    h("div", { class: "rec-stack" }, stackCanvas(entry.items ? splitMenu(entry.items) : entry)),
+    h("h2", {}, entry.name),
+    h("ul", { class: "ings", "aria-label": "Ingredients" }, items.map(n => h("li", {}, n))),
+    entry.closeness != null ? h("div", { class: "meter" }, h("span", {}, "Fit"), h("div", { class: "bar" }, h("i", { style: "width:" + Math.round(entry.closeness * 100) + "%" })), h("b", {}, Math.round(entry.closeness * 100) + "%")) : null,
+    extra);
+}
+let resultsHost = null;
+function refreshResults() { if (resultsHost && resultsHost.isConnected) resultsHost.replaceWith(resultsHost = resultsGrid()); }
+function resultsGrid() {
+  const R = G.result, C = R.claude;
+  let left;
+  if (C.state === "thinking") {
+    left = h("article", { class: "panel rec" },
+      h("div", { class: "rec-head" }, h("span", { class: "tag claude" }, "Claude's pick")),
+      h("div", { class: "thinking", role: "status" },
+        h("div", { class: "hop" }, [R.fav.bread, R.fav.cheese, R.fav.produce[0]].map(n => h("img", { class: "sprite", src: iconURL(n), alt: "" }))),
+        h("p", {}, "Claude is building your surprise…"),
+        h("p", { class: "small muted" }, "This can take up to a minute."),
+        h("button", { class: "btn ghost", type: "button", onclick: () => { if (claudeCtl) claudeCtl.abort(); const m = flavorMatch(R.target); const entry = m ? addToGallery("match", "Flavor match", m.sw, { closeness: m.sc }) : null; R.claude = { state: "fallback", code: "stopped", entry, retry: true }; persist(); refreshResults(); } }, "Stop")));
+  } else if (C.state === "done") {
+    left = recCard("claude", C.entry, [
+      C.entry.why ? h("p", {}, C.entry.why) : null,
+      h("button", { class: "btn claude", type: "button", onclick: () => askClaude(true) }, "Ask Claude for another")]);
+  } else {
+    left = C.entry ? recCard("match", C.entry, [
+      h("p", { class: "small" }, h("span", { class: "err" }, C.code === "stopped" ? "You stopped Claude." : (ERR_COPY[C.code] || "Couldn't reach Claude.")), " Here's the closest flavor match from the Cheese Shop line instead, worked out without AI."),
+      C.retry ? h("button", { class: "btn claude", type: "button", onclick: () => askClaude(true) }, "Try Claude again") : null]) : h("article", { class: "panel" }, h("p", {}, "No sandwich could be built."));
+  }
+  const menu = recCard("menu", R.menu, h("p", { class: "small muted" }, "The staff-designed sandwich closest to your taste. Scored with your own ingredient ratings where you gave them, Claude's elsewhere."));
+  return h("div", { class: "results" }, left, menu);
+}
+function stepResults() {
+  const R = G.result;
+  resultsHost = resultsGrid();
+  return h("div", { class: "wrap" },
+    h("section", { class: "panel taste-strip" },
+      radarStatic([{ vals: R.before, cls: "ghost" }, { vals: R.target, cls: "poly" }], "Your taste profile"),
+      h("div", { style: "display:grid;gap:10px" },
+        h("h2", {}, R.before ? "Your taste profile, updated" : "Your taste profile"),
+        h("p", {}, "Strongest for you: " + DIMS.map((d, i) => [d, R.target[i]]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([d, v]) => d + " " + v).join(", ") + "."),
+        h("div", { class: "legend" }, h("span", {}, "Now"), R.before ? h("span", { class: "g" }, "Before this round") : null),
+        h("p", { class: "small muted" }, "Like a sandwich below and it nudges your profile toward it next time."))),
+    resultsHost,
+    h("div", { class: "row" },
+      h("button", { class: "btn", type: "button", onclick: () => { if (claudeCtl) claudeCtl.abort(); G = freshGame(); route(); window.scrollTo(0, 0); } }, "Play again"),
+      h("a", { class: "btn ghost", href: "#gallery", style: "text-decoration:none" }, "Open gallery")));
+}
+
+/* ------------------------------------------------------------------ gallery */
+let galleryFilter = "all";
+function viewGallery() {
+  const filters = [["all", "All"], ["liked", "Liked"], ["favorite", "Your favorites"], ["claude", "Claude's picks"], ["menu", "Menu matches"], ["match", "Flavor matches"]];
+  const items = S.gallery.slice().reverse().filter(g => galleryFilter === "all" || (galleryFilter === "liked" ? g.liked : g.kind === galleryFilter));
+  const likedN = S.gallery.filter(g => g.liked).length;
+  const grid = items.length ? h("div", { class: "gallery" }, items.map(g => {
+    const heart = h("button", { class: "heart", type: "button", "aria-pressed": g.liked ? "true" : "false",
+      onclick: () => { g.liked = !g.liked; persist(); route(); } }, heartIcon(), h("span", {}, g.liked ? "Liked" : "Like"));
+    return h("article", { class: "panel gcard" },
+      h("div", { class: "spread" }, h("span", { class: "tag " + (g.kind === "favorite" ? "fav" : g.kind) }, KIND_LABEL[g.kind] || g.kind), heart),
+      stackCanvas(g.items ? splitMenu(g.items) : g),
+      h("div", { class: "name" }, g.name),
+      h("ul", { class: "ings" }, (g.items || allNames(g)).map(n => h("li", {}, n))),
+      h("span", { class: "small muted" }, new Date(g.ts).toLocaleDateString(undefined, { month: "short", day: "numeric" }) + (g.closeness != null ? " · fit " + Math.round(g.closeness * 100) + "%" : "")));
+  })) : h("div", { class: "panel empty" },
+    h("img", { class: "sprite", src: iconURL("baguette"), alt: "" }),
+    h("h2", {}, S.gallery.length ? "Nothing here yet" : "Your gallery is empty"),
+    h("p", { class: "muted" }, S.gallery.length ? "No sandwiches match this filter." : "Every sandwich you build and every recommendation you get lands here. Play a round to fill it."),
+    S.gallery.length ? null : h("a", { class: "btn", href: "#play", style: "text-decoration:none" }, "Play a round"));
+  return h("div", { class: "wrap" },
+    h("section", { class: "panel", style: "display:grid;gap:12px" },
+      h("div", { class: "spread" }, h("h1", {}, "Sandwich gallery"), h("span", { class: "muted small" }, S.gallery.length + " saved · " + likedN + " liked")),
+      h("p", { class: "muted" }, "Likes add a little weight to your taste profile: 10% per liked sandwich, up to 40%."),
+      h("div", { class: "chips", role: "group", "aria-label": "Filter" }, filters.map(([k, l]) => h("button", { class: "chip", type: "button", "aria-pressed": galleryFilter === k ? "true" : "false", onclick: () => { galleryFilter = k; route(); } }, l)))),
+    grid);
+}
+
+/* ------------------------------------------------------------------ taste */
+let confirmReset = false;
+function viewTaste() {
+  const eff = effectiveProfile();
+  if (!eff) return h("div", { class: "wrap" }, h("div", { class: "panel empty" },
+    h("img", { class: "sprite", src: iconURL("comte"), alt: "" }),
+    h("h2", {}, "No taste profile yet"),
+    h("p", { class: "muted" }, "Your profile is built from the flavor shape you set at the end of each round. It updates every time you play."),
+    h("a", { class: "btn", href: "#play", style: "text-decoration:none" }, "Play a round")));
+  const first = S.sessions.length ? S.sessions[0].radar : null;
+  const rated = Object.keys(S.ratings).filter(n => BY[n]);
+  const gaps = rated.map(n => {
+    let best = null;
+    DIMS.forEach(d => { const me = S.ratings[n][d], cl = r1(BY[n].c[d] * 10 / 3); const g = Math.abs(me - cl); if (!best || g > best.g) best = { n, d, me, cl, g }; });
+    return best;
+  }).sort((a, b) => b.g - a.g).slice(0, 6);
+  const likedN = S.gallery.filter(g => g.liked).length;
+  return h("div", { class: "wrap" },
+    h("section", { class: "panel taste" },
+      radarStatic([{ vals: S.sessions.length > 1 ? first : null, cls: "ghost" }, { vals: eff, cls: "poly" }], "Your taste profile"),
+      h("div", { style: "display:grid;gap:14px" },
+        h("h1", {}, "My taste"),
+        h("div", { class: "vals" }, DIMS.map((d, i) => h("div", {}, h("span", {}, cap(d)), h("b", {}, eff[i])))),
+        h("div", { class: "legend" }, h("span", {}, "Now"), S.sessions.length > 1 ? h("span", { class: "g" }, "Your first round") : null),
+        h("p", { class: "small" }, "Built from " + S.sessions.length + " round" + (S.sessions.length === 1 ? "" : "s") + ". Each new round counts for 60% and your history for 40%." + (likedN ? " " + likedN + " liked sandwich" + (likedN === 1 ? " adds " : "es add ") + Math.min(40, likedN * 10) + "% weight." : "")))),
+    gaps.length ? h("section", { class: "panel", style: "display:grid;gap:12px" },
+      h("h2", {}, "Where you and Claude disagree"),
+      h("p", { class: "muted small" }, "For each ingredient you've rated, the flavor where your score and Claude's are furthest apart (both on 0–10)."),
+      h("div", { class: "tablewrap" }, h("table", {},
+        h("thead", {}, h("tr", {}, h("th", {}, "Ingredient"), h("th", {}, "Flavor"), h("th", {}, "You"), h("th", {}, "Claude"))),
+        h("tbody", {}, gaps.map(g => h("tr", {}, h("td", {}, g.n), h("td", {}, g.d), h("td", {}, g.me), h("td", {}, g.cl))))))) : null,
+    h("section", { class: "panel", style: "display:grid;gap:12px" },
+      h("h2", {}, "Rounds"),
+      h("div", { class: "tablewrap" }, h("table", {},
+        h("thead", {}, h("tr", {}, h("th", {}, "Date"), h("th", {}, "Favorite you built"), h("th", {}, "Top flavors after"))),
+        h("tbody", {}, S.sessions.slice().reverse().map(se => h("tr", {},
+          h("td", {}, new Date(se.ts).toLocaleDateString(undefined, { month: "short", day: "numeric" })),
+          h("td", {}, (se.favorite || []).join(", ")),
+          h("td", {}, DIMS.map((d, i) => [d, se.profile[i]]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]).join(", "))))))),
+      confirmReset
+        ? h("div", { class: "confirm" }, h("span", {}, "Delete your profile, ratings and gallery?"),
+            h("button", { class: "btn red", type: "button", onclick: () => { S = blank(); confirmReset = false; G = freshGame(); persist(); route(); } }, "Delete everything"),
+            h("button", { class: "btn ghost", type: "button", onclick: () => { confirmReset = false; route(); } }, "Keep it"))
+        : h("div", {}, h("button", { class: "btn ghost", type: "button", onclick: () => { confirmReset = true; route(); } }, "Reset my data"))));
+}
+
+/* ------------------------------------------------------------------ boot */
+document.getElementById("logo-img").src = iconURL("ciabatta");
+route();
+initStore();
+</script>
