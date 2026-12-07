@@ -2,11 +2,11 @@
 
 Usage:
     python scripts/process_expert_form.py "path/to/Cheese Shop Ingredient Flavor Profiles (Responses).csv" \
-        data/employee_ratings_new_cheeses.csv
+        data/employee_ratings_new_ingredients.csv
 
     Give one or more response CSVs. They are combined into one row per employee (see scripts/responses.py), so an
     ingredient is averaged over everyone who rated it.
-    The 6 add-on cheeses (data/employee_ratings_new_cheeses.csv) were rated by one employee only: their expert
+    The 8 ingredients added later (6 add-on cheeses, balsamic, red wine vinegar; data/employee_ratings_new_ingredients.csv) were rated by one employee only: their expert
     scores are that one person's ratings, and they have no agreement (std dev) values.
 
 Writes:

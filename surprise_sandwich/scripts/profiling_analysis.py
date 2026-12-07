@@ -2,11 +2,11 @@
 
 Usage:
     python scripts/profiling_analysis.py "path/to/Cheese Shop Ingredient Flavor Profiles (Responses).csv" \
-        data/employee_ratings_new_cheeses.csv
+        data/employee_ratings_new_ingredients.csv
 
 Reads:
     one or more employee response CSVs (combined into one row per employee) and data/ingredients_claude.csv.
-    Ingredients only one employee rated (the 6 add-on cheeses) count in the Claude vs. employee-average results
+    Ingredients only one employee rated (the 8 added later: 6 add-on cheeses, balsamic, red wine vinegar) count in the Claude vs. employee-average results
     (figures 2-3, overall numbers) but not in the employee-vs-employee comparisons, which need 2 raters.
 Writes (to figures/):
     1_agreement_leave_one_out.png/.svg  Claude vs. each held-out employee, agreement with the other employees

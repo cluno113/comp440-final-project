@@ -28,12 +28,12 @@ To open the app on your phone during the presentation: run `streamlit run app.py
 
 ## Adding the expert data
 1. Download the Google Form responses as a CSV.
-2. Run `python scripts/process_expert_form.py "path/to/responses.csv" data/employee_ratings_new_cheeses.csv`.
-   The second file holds the ratings for the 6 add-on cheeses (see Limitations).
+2. Run `python scripts/process_expert_form.py "path/to/responses.csv" data/employee_ratings_new_ingredients.csv`.
+   The second file holds the ratings for the 8 ingredients added later: the 6 add-on cheeses, balsamic and red wine vinegar (see Limitations).
 3. Restart the app. The expert side now uses the employees' real scores and descriptive words.
 
 ## Results: profiling (Claude vs. employee flavor scores)
-Run `python scripts/profiling_analysis.py "path/to/responses.csv" data/employee_ratings_new_cheeses.csv` to regenerate these charts in `figures/`.
+Run `python scripts/profiling_analysis.py "path/to/responses.csv" data/employee_ratings_new_ingredients.csv` to regenerate these charts in `figures/`.
 
 - Claude's scores track the employee average closely (Spearman ρ = 0.78, mean absolute error 0.43 on the 0–3 scale).
 - Claude agrees with the employee consensus more than any single employee does (leave-one-out ρ 0.74–0.79 for Claude vs. 0.50–0.71 for employees).
@@ -45,7 +45,7 @@ Run `python scripts/profiling_analysis.py "path/to/responses.csv" data/employee_
 ![Claude minus employees, per ingredient](figures/3_difference_heatmap.png)
 
 ## Results: flavor map (ingredient "land cover")
-Run `python scripts/flavor_map.py "path/to/responses.csv" data/employee_ratings_new_cheeses.csv` (employee scores) or `python scripts/flavor_map.py` (Claude's scores).
+Run `python scripts/flavor_map.py "path/to/responses.csv" data/employee_ratings_new_ingredients.csv` (employee scores) or `python scripts/flavor_map.py` (Claude's scores).
 
 We borrow the method remote sensing uses to classify land cover. Each ingredient is a "pixel," and its 8 flavor scores are its "spectral bands." K-means groups the ingredients into 4 flavor classes, and PCA flattens the 8 flavors onto a 2D "flavor plane." The shaded background works like a classified land-cover map, and the compass shows which way each flavor pulls.
 
@@ -63,12 +63,12 @@ Both agree on the sweet and crunchy groups. Employees put creamy and savory item
 ![Flavor map, Claude scores](figures/4_flavor_map_claude.png)
 
 ## Results: surprise sandwiches from the preference survey (no AI)
-Run `python scripts/recommend_from_survey.py "path/to/responses.csv" data/employee_ratings_new_cheeses.csv` (employee scores) or with no argument (Claude's scores). It reads `data/sandwich_preference.csv`.
+Run `python scripts/recommend_from_survey.py "path/to/responses.csv" data/employee_ratings_new_ingredients.csv` (employee scores) or with no argument (Claude's scores). It reads `data/sandwich_preference.csv`.
 
 How it builds each person's sandwich:
 1. **Taste target:** average the 0–3 flavor ratings the person gave their 3 favorite sandwiches.
 2. **Likes and dislikes:** find Cheese Shop ingredients named in their favorites or in "Likes and dislikes." Up to 2 familiar ingredients get a small bonus, which is smaller for more adventurous people. Ingredients they say they love get a bigger bonus. Anything in a "hate" sentence is excluded, and "too spicy" limits the sandwich's spicy score to 1.
-3. **Search:** score every sandwich with exactly 1 bread, 1 protein, 1 cheese, 1 condiment and 1 produce (2 × 11 × 8 × 14 × 10 = 24,640 sandwiches). A sandwich's profile is the highest score among its ingredients on each flavor, the same way `generator.py` does it.
+3. **Search:** score every sandwich with exactly 1 bread, 1 protein, 1 cheese, 1 condiment and 1 produce (2 × 11 × 14 × 16 × 10 = 49,280 sandwiches). A sandwich's profile is the highest score among its ingredients on each flavor, the same way `generator.py` does it.
 4. **Score:** closeness to the taste target (1 − mean gap ÷ 3) plus the familiarity bonus. The script keeps the top 3, each differing from the others by at least 2 ingredients.
 
 Top picks using the employees' ingredient scores:
@@ -88,7 +88,7 @@ Top picks using the employees' ingredient scores:
 ![Surprise sandwiches from the survey](figures/6_survey_sandwiches_employees.png)
 
 ## Limitations
-- **The 6 add-on cheeses were rated by one employee.** Brillat-savarin and truffle shuffle ("make it fancy") and taleggio, stilton, cambozola and roquefort ("make it stinky") were added after the other employees had filled out the ingredient form, and there wasn't time for them to rate the new cheeses. Their employee scores are one person's ratings (`data/employee_ratings_new_cheeses.csv`), not an average. They have no rater-agreement values, and the comparison with Claude for these cheeses reflects one person's palate. Anything built from the employee scores, like the employee flavor map and the no-AI survey sandwiches, carries the same caveat for these cheeses.
+- **8 ingredients were rated by one employee.** The add-on cheeses (brillat-savarin and truffle shuffle for "make it fancy"; taleggio, stilton, cambozola and roquefort for "make it stinky") and two condiments (balsamic, red wine vinegar) were added after the other employees had filled out the ingredient form, and there wasn't time for them to rate the new ingredients. Their employee scores are one person's ratings (`data/employee_ratings_new_ingredients.csv`), not an average. They have no rater-agreement values, and the comparison with Claude for these ingredients reflects one person's palate. Anything built from the employee scores, like the employee flavor map and the no-AI survey sandwiches, carries the same caveat for these ingredients.
 
 ## Files
 Each folder has its own README listing what every file in it is.
@@ -110,7 +110,7 @@ Key files:
 
 | File | What it is |
 |---|---|
-| `data/ingredients_claude.csv` | Claude's 0–3 flavor scores for the 51 ingredients on the line |
+| `data/ingredients_claude.csv` | Claude's 0–3 flavor scores for the 53 ingredients on the line |
 | `data/cheese_addons.csv` | Which cheeses "make it fancy" (triple-cream brie) and "make it stinky" swap in |
 | `data/cheese_shop_menu_original.csv` | The Cheese Shop menu as written, with prices and add-ons |
 | `data/cheese_shop_menu.csv` | That menu split into our ingredients, used for menu matching. Row 1 is the surprise sandwich and its rule |

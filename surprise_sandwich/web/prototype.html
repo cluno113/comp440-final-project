@@ -273,6 +273,8 @@ dijon mustard,condiment,1,0,2,2,0,0,0,1
 butter,condiment,1,0,0,0,0,3,0,2
 olive oil,condiment,0,0,0,1,0,3,0,0
 sriracha,condiment,1,1,1,3,1,0,0,1
+balsamic,condiment,0,2,3,0,1,0,0,0
+red wine vinegar,condiment,0,0,3,0,0,0,0,0
 avocado,produce,0,0,0,0,0,2,0,3
 pickled onion,produce,0,1,3,0,0,0,2,0
 romaine,produce,0,0,0,0,0,0,3,0
@@ -288,10 +290,10 @@ const DIMS = ["salty", "sweet", "savory", "acidic", "spicy", "fatty", "crunchy",
 const HINTS = { salty: "", sweet: "", savory: "meaty, umami", acidic: "tangy, sour", spicy: "heat, bite", fatty: "rich", crunchy: "", creamy: "" };
 const CATS = [
   { key: "bread", label: "Bread", hint: "pick 1" },
-  { key: "protein", label: "Protein", hint: "pick 1 or more", multi: true },
-  { key: "cheese", label: "Cheese", hint: "pick 1" },
-  { key: "condiment", label: "Condiments", hint: "pick as many as you like", multi: true },
-  { key: "produce", label: "Produce", hint: "pick as many as you like", multi: true },
+  { key: "protein", label: "Protein", hint: "optional: pick none, 1 or more", multi: true },
+  { key: "cheese", label: "Cheese", hint: "optional: pick none or 1" },
+  { key: "condiment", label: "Condiments", hint: "optional: pick as many as you like", multi: true },
+  { key: "produce", label: "Produce", hint: "optional: pick as many as you like", multi: true },
 ];
 const arr = x => Array.isArray(x) ? x : x ? [x] : [];
 const ING = RAW.trim().split("\n").map(line => {
@@ -336,7 +338,7 @@ const COLORS = {
   "tomato jam": "#c8352e", mayonnaise: "#f6f0d0", dijonnaise: "#e6c65a", "house mustard": "#d6a92a",
   "fig jam": "#7a3556", "cranberry chutney": "#a3203a", "quince paste": "#d9822b", harissa: "#b52a1e",
   "tomato-garlic confit": "#d24b33", honey: "#f2b51e", "dijon mustard": "#d9b23a", butter: "#f7e08a",
-  "olive oil": "#a8b23a", sriracha: "#e2321f", avocado: "#7fb04a", "pickled onion": "#c25a9e",
+  "olive oil": "#a8b23a", sriracha: "#e2321f", balsamic: "#4a2230", "red wine vinegar": "#8c2a3a", avocado: "#7fb04a", "pickled onion": "#c25a9e",
   romaine: "#6fbf55", giardiniera: "#e5a83a", jalapeno: "#3f8f3a", "pickled carrot": "#f08a2a",
   cucumber: "#4f9a4a", cilantro: "#3f9a3a", greens: "#4a8f3e", arugula: "#3d7f3a",
 };
@@ -550,7 +552,7 @@ function viewPlay() {
 
 function stepBuild() {
   const P = G.picks;
-  const need = [!P.bread && "a bread", !P.protein.length && "a protein", !P.cheese && "a cheese"].filter(Boolean);
+  const need = [!P.bread && "a bread"].filter(Boolean);  // only the bread is required; everything else is optional
   const count = allNames(P).length;
   const isOn = (c, n) => (c.multi ? P[c.key].includes(n) : P[c.key] === n);
   const toggle = (c, n) => {
@@ -572,7 +574,7 @@ function stepBuild() {
   G.lastPick = null;
   return h("section", { class: "panel" },
     h("div", { class: "spread" }, h("h2", {}, "Build your favorite sandwich"), h("span", { class: "muted small" }, count + " ingredient" + (count === 1 ? "" : "s"))),
-    h("p", { class: "muted", style: "margin:6px 0 16px" }, "Pile on whatever you love from the Cheese Shop line: one bread and one cheese, and as many proteins, condiments and produce as you want. Next you'll rate how each one tastes."),
+    h("p", { class: "muted", style: "margin:6px 0 16px" }, "Pile on whatever you love from the Cheese Shop line: one bread, then any protein, cheese, condiments and produce you want, or none at all. Next you'll rate how each one tastes."),
     h("div", { class: "build" },
       h("div", {}, cats),
       h("aside", { class: "plate panel", style: "box-shadow:4px 4px 0 var(--ink)" },
@@ -885,7 +887,7 @@ function resultsGrid() {
     left = h("article", { class: "panel rec" },
       h("div", { class: "rec-head" }, h("span", { class: "tag claude" }, "Claude's pick")),
       h("div", { class: "thinking", role: "status" },
-        h("div", { class: "hop" }, [R.fav.bread, R.fav.protein[0], R.fav.cheese].map(n => h("img", { class: "sprite", src: iconURL(n), alt: "" }))),
+        h("div", { class: "hop" }, [R.fav.bread, R.fav.protein[0], R.fav.cheese].filter(Boolean).map(n => h("img", { class: "sprite", src: iconURL(n), alt: "" }))),
         h("p", {}, "Claude is building your surprise sandwich…"),
         h("p", { class: "small muted" }, "This can take up to a minute."),
         h("button", { class: "btn ghost", type: "button", onclick: () => { if (claudeCtl) claudeCtl.abort(); const m = surpriseMatch(R.target); const entry = m ? addToGallery("match", "Surprise sandwich", m.sw, { closeness: m.sc, price: SURPRISE_PRICE }) : null; R.claude = { state: "fallback", code: "stopped", entry, retry: true }; persist(); refreshResults(); } }, "Stop")));
