@@ -13,7 +13,8 @@ How it works
     5. Keep the top 3 sandwiches that differ by at least 2 ingredients.
 
 Usage
-    python scripts/recommend_from_survey.py "path/to/Cheese Shop Ingredient Flavor Profiles (Responses).csv"  # employee profiles
+    python scripts/recommend_from_survey.py "path/to/Cheese Shop Ingredient Flavor Profiles (Responses).csv" \
+        data/employee_ratings_new_cheeses.csv                                                       # employee profiles
     python scripts/recommend_from_survey.py                                                                     # Claude's profiles
 
 Reads   data/sandwich_preference.csv, data/ingredients_claude.csv
@@ -190,4 +191,4 @@ def main(responses=None):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else None)
+    main(sys.argv[1:] or None)

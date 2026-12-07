@@ -8,7 +8,8 @@ The analogy:
     PCA               -> squash 8 bands onto a 2D "flavor plane" we can look at
 
 Usage:
-    python scripts/flavor_map.py "path/to/Cheese Shop Ingredient Flavor Profiles (Responses).csv"   # employee averages
+    python scripts/flavor_map.py "path/to/Cheese Shop Ingredient Flavor Profiles (Responses).csv" \
+        data/employee_ratings_new_cheeses.csv                                                       # employee averages
     python scripts/flavor_map.py                                                                      # Claude's scores
 
 Writes (to figures/):
@@ -28,6 +29,9 @@ matplotlib.use("Agg")
 matplotlib.rcParams["svg.fonttype"] = "none"
 import matplotlib.pyplot as plt
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from responses import read_responses  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 FIG = ROOT / "figures"
 DIMS = ["salty", "sweet", "acidic", "spicy", "umami", "fatty", "crunchy", "creamy"]
@@ -37,10 +41,11 @@ SEED = 440
 
 
 def load_profiles(responses=None):
+    """responses: None for Claude's scores, or one or more employee response CSV paths."""
     claude = pd.read_csv(ROOT / "data" / "ingredients_claude.csv")
-    if responses is None:
+    if not responses:
         return claude.set_index("ingredient"), "claude"
-    resp = pd.read_csv(responses)
+    resp = read_responses(responses)
     rows = []
     for col in resp.columns:
         m = re.match(r"(.+) \[(\w+)", col)  # "brie [Acidic (tangy/sour)]"
@@ -238,4 +243,4 @@ def _repel(XY, iters=800):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else None)
+    main(sys.argv[1:] or None)
