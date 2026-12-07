@@ -19,7 +19,7 @@ except ImportError:
 # ---------------- config ----------------
 MODEL = "claude-sonnet-5-5"
 TEMPERATURE = 1.0
-PROMPT_VERSION = "surprise_v1"
+PROMPT_VERSION = "surprise_v2"
 
 ROOT = Path(__file__).parent
 DATA = ROOT / "data"
@@ -28,7 +28,7 @@ OUT.mkdir(exist_ok=True)
 
 DIMS = ["salty", "sweet", "acidic", "spicy", "umami", "fatty", "crunchy", "creamy"]
 CATEGORIES = ["bread", "protein", "cheese", "condiment", "produce"]
-COUNT_RULES = {"protein": (0, 2), "cheese": (1, 1), "condiment": (1, 2), "produce": (1, 2)}
+COUNT_RULES = {"protein": (1, 1), "cheese": (1, 1), "condiment": (1, 1), "produce": (1, 2)}
 
 
 # ---------------- data ----------------
