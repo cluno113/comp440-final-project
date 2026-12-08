@@ -27,7 +27,7 @@ NEW = ROOT / "data" / "employee_ratings_new_ingredients.csv"
 
 def save(rows):
     with open(PATH, "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=["ingredient", "category", "bitter"])
+        w = csv.DictWriter(f, fieldnames=["ingredient", "category", "bitter"], lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
 
