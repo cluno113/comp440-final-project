@@ -1,54 +1,53 @@
-ingredient,category,salty,sweet,acidic,spicy,umami,fatty,crunchy,creamy
-ciabatta,bread,0.5,0.75,0.25,0.0,0.5,0.25,1.5,0.0
-baguette,bread,0.75,0.75,0.5,0.0,0.25,0.5,2.25,0.0
-turkey,protein,1.0,0.0,0.75,0.0,2.0,0.75,0.0,0.25
-bacon,protein,2.5,1.25,0.0,0.0,2.25,2.5,2.5,0.25
-soppressata,protein,2.0,0.25,0.5,0.75,1.75,1.25,0.0,0.0
-mortadella,protein,1.0,0.25,0.25,0.0,1.5,1.0,0.0,0.75
-sesame tuna salad,protein,1.0,0.5,0.5,0.25,1.75,1.25,0.0,1.75
-roast beef,protein,0.5,0.25,0.25,0.0,2.0,0.75,0.0,0.0
-prosciutto,protein,2.5,0.25,0.5,0.0,2.25,1.75,0.0,0.25
-house smoked ham,protein,1.0,1.0,0.0,0.0,1.75,1.25,0.0,0.25
-chorizo cantimpalo,protein,1.5,0.75,0.75,0.75,2.0,1.5,0.0,0.0
-pecan chicken salad,protein,1.0,0.5,0.75,0.0,1.75,0.75,1.25,1.75
-sous vide egg,protein,0.5,0.75,0.0,0.0,1.25,0.5,0.0,0.5
-manchego,cheese,1.75,0.5,0.5,0.0,0.5,0.75,0.5,0.5
-cheddar,cheese,1.25,0.5,0.5,0.0,0.5,1.0,0.5,1.25
-double-cream brie,cheese,1.5,0.75,0.25,0.0,1.0,1.75,0.0,2.75
-comte,cheese,1.25,0.75,0.0,0.0,1.25,1.25,0.5,1.0
-chevre,cheese,1.0,0.5,2.0,0.0,1.0,0.75,0.0,1.75
-mozzarella,cheese,1.25,0.5,0.0,0.0,0.25,0.5,0.0,1.0
-gruyere,cheese,1.25,0.75,0.25,0.25,1.0,1.25,0.5,1.0
-sharp cheddar,cheese,1.25,0.25,0.25,0.0,0.75,1.0,0.5,0.5
-brillat-savarin,cheese,1.0,1.0,1.0,0.0,2.0,3.0,0.0,3.0
-truffle shuffle,cheese,1.0,1.0,1.0,0.0,3.0,3.0,0.0,3.0
-taleggio,cheese,2.0,1.0,0.0,0.0,2.0,1.0,0.0,1.0
-stilton,cheese,3.0,1.0,2.0,0.0,2.0,1.0,0.0,2.0
-cambozola,cheese,2.0,2.0,1.0,0.0,3.0,3.0,0.0,3.0
-roquefort,cheese,3.0,0.0,1.0,0.0,2.0,2.0,0.0,2.0
-tomato jam,condiment,0.5,1.5,1.25,0.0,0.5,0.0,0.0,0.75
-mayonnaise,condiment,0.75,0.5,0.5,0.0,0.75,1.75,0.0,2.25
-dijonnaise,condiment,1.5,1.0,1.25,0.5,0.25,0.75,0.0,1.75
-house mustard,condiment,1.0,0.5,2.0,1.5,0.0,0.0,1.0,0.25
-fig jam,condiment,0.25,2.5,0.25,0.0,0.0,0.0,0.75,0.75
-cranberry chutney,condiment,1.0,2.25,2.25,0.0,0.0,0.25,0.5,0.5
-quince paste,condiment,0.25,2.5,1.0,0.0,0.0,0.0,0.0,0.5
-harissa,condiment,1.25,0.5,1.0,1.75,0.25,0.0,0.0,1.5
-tomato-garlic confit,condiment,1.25,0.75,1.5,0.5,0.25,0.0,0.0,0.75
-honey,condiment,0.0,2.75,0.25,0.0,0.0,0.25,0.0,1.25
-dijon mustard,condiment,1.25,0.5,1.75,1.0,0.0,0.0,0.0,0.0
-butter,condiment,0.75,0.25,0.25,0.0,0.25,1.0,0.0,1.75
-olive oil,condiment,0.5,0.0,0.25,0.0,0.75,2.5,0.0,0.25
-sriracha,condiment,1.0,0.5,1.25,2.5,0.75,0.0,0.0,0.25
-balsamic,condiment,1.0,2.0,2.0,0.0,1.0,0.0,0.0,0.0
-red wine vinegar,condiment,3.0,0.0,3.0,0.0,0.0,0.0,0.0,0.0
-avocado,produce,0.25,0.25,0.0,0.0,1.25,2.25,0.0,2.0
-pickled onion,produce,1.25,1.25,2.25,0.0,0.0,0.0,0.25,0.25
-romaine,produce,0.0,0.5,0.0,0.0,0.0,0.0,2.5,0.0
-giardiniera,produce,1.75,0.75,2.0,2.0,0.25,0.0,1.75,0.0
-jalapeno,produce,0.0,0.25,0.25,2.5,0.0,0.0,2.25,0.0
-pickled carrot,produce,1.0,1.0,1.25,0.0,0.0,0.0,2.5,0.0
-cucumber,produce,0.0,0.5,0.25,0.0,0.0,0.0,2.75,0.0
-cilantro,produce,0.25,0.25,0.5,0.0,0.0,0.0,0.5,0.0
-greens,produce,0.25,0.5,0.75,0.0,0.0,0.0,1.0,0.0
-arugula,produce,0.25,0.5,1.0,0.5,0.0,0.0,0.75,0.0
+ingredient,category,salty,sweet,acidic,spicy,umami,fatty,crunchy,creamy,bitter
+ciabatta,bread,0.5,0.75,0.25,0.0,0.5,0.25,1.5,0.0,0
+baguette,bread,0.75,0.75,0.5,0.0,0.25,0.5,2.25,0.0,0
+turkey,protein,1.0,0.0,0.75,0.0,2.0,0.75,0.0,0.25,0
+bacon,protein,2.5,1.25,0.0,0.0,2.25,2.5,2.5,0.25,1
+soppressata,protein,2.0,0.25,0.5,0.75,1.75,1.25,0.0,0.0,0
+mortadella,protein,1.0,0.25,0.25,0.0,1.5,1.0,0.0,0.75,0
+sesame tuna salad,protein,1.0,0.5,0.5,0.25,1.75,1.25,0.0,1.75,0
+roast beef,protein,0.5,0.25,0.25,0.0,2.0,0.75,0.0,0.0,0
+prosciutto,protein,2.5,0.25,0.5,0.0,2.25,1.75,0.0,0.25,0
+house smoked ham,protein,1.0,1.0,0.0,0.0,1.75,1.25,0.0,0.25,0
+chorizo cantimpalo,protein,1.5,0.75,0.75,0.75,2.0,1.5,0.0,0.0,0
+pecan chicken salad,protein,1.0,0.5,0.75,0.0,1.75,0.75,1.25,1.75,0
+sous vide egg,protein,0.5,0.75,0.0,0.0,1.25,0.5,0.0,0.5,0
+manchego,cheese,1.75,0.5,0.5,0.0,0.5,0.75,0.5,0.5,0
+cheddar,cheese,1.25,0.5,0.5,0.0,0.5,1.0,0.5,1.25,0
+double-cream brie,cheese,1.5,0.75,0.25,0.0,1.0,1.75,0.0,2.75,0
+comte,cheese,1.25,0.75,0.0,0.0,1.25,1.25,0.5,1.0,0
+chevre,cheese,1.0,0.5,2.0,0.0,1.0,0.75,0.0,1.75,1
+mozzarella,cheese,1.25,0.5,0.0,0.0,0.25,0.5,0.0,1.0,0
+gruyere,cheese,1.25,0.75,0.25,0.25,1.0,1.25,0.5,1.0,0
+brillat-savarin,cheese,1.0,1.0,1.0,0.0,2.0,3.0,0.0,3.0,0
+truffle shuffle,cheese,1.0,1.0,1.0,0.0,3.0,3.0,0.0,3.0,0
+taleggio,cheese,2.0,1.0,0.0,0.0,2.0,1.0,0.0,1.0,2
+stilton,cheese,3.0,1.0,2.0,0.0,2.0,1.0,0.0,2.0,2
+cambozola,cheese,2.0,2.0,1.0,0.0,3.0,3.0,0.0,3.0,1
+roquefort,cheese,3.0,0.0,1.0,0.0,2.0,2.0,0.0,2.0,2
+tomato jam,condiment,0.5,1.5,1.25,0.0,0.5,0.0,0.0,0.75,0
+mayonnaise,condiment,0.75,0.5,0.5,0.0,0.75,1.75,0.0,2.25,0
+dijonnaise,condiment,1.5,1.0,1.25,0.5,0.25,0.75,0.0,1.75,0
+house mustard,condiment,1.0,0.5,2.0,1.5,0.0,0.0,1.0,0.25,1
+fig jam,condiment,0.25,2.5,0.25,0.0,0.0,0.0,0.75,0.75,0
+cranberry chutney,condiment,1.0,2.25,2.25,0.0,0.0,0.25,0.5,0.5,0
+quince paste,condiment,0.25,2.5,1.0,0.0,0.0,0.0,0.0,0.5,0
+harissa,condiment,1.25,0.5,1.0,1.75,0.25,0.0,0.0,1.5,0
+tomato-garlic confit,condiment,1.25,0.75,1.5,0.5,0.25,0.0,0.0,0.75,0
+honey,condiment,0.0,2.75,0.25,0.0,0.0,0.25,0.0,1.25,0
+dijon mustard,condiment,1.25,0.5,1.75,1.0,0.0,0.0,0.0,0.0,0
+butter,condiment,0.75,0.25,0.25,0.0,0.25,1.0,0.0,1.75,0
+olive oil,condiment,0.5,0.0,0.25,0.0,0.75,2.5,0.0,0.25,0
+sriracha,condiment,1.0,0.5,1.25,2.5,0.75,0.0,0.0,0.25,0
+balsamic,condiment,1.0,2.0,2.0,0.0,1.0,0.0,0.0,0.0,0
+red wine vinegar,condiment,3.0,0.0,3.0,0.0,0.0,0.0,0.0,0.0,1
+avocado,produce,0.25,0.25,0.0,0.0,1.25,2.25,0.0,2.0,0
+pickled onion,produce,1.25,1.25,2.25,0.0,0.0,0.0,0.25,0.25,0
+romaine,produce,0.0,0.5,0.0,0.0,0.0,0.0,2.5,0.0,0
+giardiniera,produce,1.75,0.75,2.0,2.0,0.25,0.0,1.75,0.0,0
+jalapeno,produce,0.0,0.25,0.25,2.5,0.0,0.0,2.25,0.0,0
+pickled carrot,produce,1.0,1.0,1.25,0.0,0.0,0.0,2.5,0.0,0
+cucumber,produce,0.0,0.5,0.25,0.0,0.0,0.0,2.75,0.0,0
+cilantro,produce,0.25,0.25,0.5,0.0,0.0,0.0,0.5,0.0,1
+greens,produce,0.25,0.5,0.75,0.0,0.0,0.0,1.0,0.0,0
+arugula,produce,0.25,0.5,1.0,0.5,0.0,0.0,0.75,0.0,3

@@ -232,62 +232,61 @@ th { font-family: var(--display); font-size: 9px; font-weight: 400; }
 
 <script>
 /* ------------------------------------------------------------------ data */
-const RAW = `ciabatta,bread,1,0,0,0,0,1,2,0
-baguette,bread,1,0,0,0,0,0,3,0
-turkey,protein,1,0,0,0,1,1,0,0
-bacon,protein,3,1,0,0,3,3,2,0
-soppressata,protein,3,0,1,1,2,3,0,0
-mortadella,protein,2,0,0,0,2,3,0,1
-sesame tuna salad,protein,2,0,1,0,2,2,0,2
-roast beef,protein,2,0,0,0,3,1,0,0
-prosciutto,protein,3,1,0,0,2,2,0,0
-house smoked ham,protein,2,1,0,0,2,1,0,0
-chorizo cantimpalo,protein,2,0,1,2,2,3,0,0
-pecan chicken salad,protein,1,1,1,0,1,2,2,2
-sous vide egg,protein,1,0,0,0,2,2,0,3
-manchego,cheese,2,0,1,0,2,2,0,0
-cheddar,cheese,2,0,1,0,2,2,0,1
-double-cream brie,cheese,1,0,0,0,1,3,0,3
-comte,cheese,2,1,0,0,3,2,0,1
-chevre,cheese,1,0,2,0,0,2,0,3
-mozzarella,cheese,1,0,0,0,0,2,0,2
-gruyere,cheese,2,1,0,0,3,2,0,1
-sharp cheddar,cheese,2,0,2,0,2,2,0,0
-brillat-savarin,cheese,1,1,1,0,1,3,0,3
-truffle shuffle,cheese,1,0,0,0,2,3,0,3
-taleggio,cheese,2,0,1,0,3,2,0,3
-stilton,cheese,3,0,1,1,3,3,0,2
-cambozola,cheese,2,0,1,1,2,3,0,3
-roquefort,cheese,3,0,2,2,2,3,0,2
-tomato jam,condiment,0,3,2,0,1,0,0,1
-mayonnaise,condiment,1,0,1,0,0,3,0,3
-dijonnaise,condiment,1,0,2,1,0,2,0,2
-house mustard,condiment,1,0,2,2,0,0,0,1
-fig jam,condiment,0,3,1,0,0,0,0,1
-cranberry chutney,condiment,0,3,2,0,0,0,0,1
-quince paste,condiment,0,3,1,0,0,0,0,1
-harissa,condiment,1,0,1,3,1,1,0,1
-tomato-garlic confit,condiment,1,1,1,0,2,2,0,1
-honey,condiment,0,3,0,0,0,0,0,1
-dijon mustard,condiment,1,0,2,2,0,0,0,1
-butter,condiment,1,0,0,0,0,3,0,2
-olive oil,condiment,0,0,0,1,0,3,0,0
-sriracha,condiment,1,1,1,3,1,0,0,1
-balsamic,condiment,0,2,3,0,1,0,0,0
-red wine vinegar,condiment,0,0,3,0,0,0,0,0
-avocado,produce,0,0,0,0,0,2,0,3
-pickled onion,produce,0,1,3,0,0,0,2,0
-romaine,produce,0,0,0,0,0,0,3,0
-giardiniera,produce,1,0,3,2,0,1,3,0
-jalapeno,produce,0,0,1,3,0,0,2,0
-pickled carrot,produce,0,1,3,0,0,0,3,0
-cucumber,produce,0,0,0,0,0,0,3,0
-cilantro,produce,0,0,1,0,0,0,1,0
-greens,produce,0,0,0,1,0,0,2,0
-arugula,produce,0,0,0,2,0,0,2,0`;
-const CSV_DIMS = ["salty", "sweet", "acidic", "spicy", "savory", "fatty", "crunchy", "creamy"];
-const DIMS = ["salty", "sweet", "savory", "acidic", "spicy", "fatty", "crunchy", "creamy"];
-const HINTS = { salty: "", sweet: "", savory: "meaty, umami", acidic: "tangy, sour", spicy: "heat, bite", fatty: "rich", crunchy: "", creamy: "" };
+const RAW = `ciabatta,bread,1,0,0,0,0,1,2,0,0
+baguette,bread,1,0,0,0,0,0,3,0,0
+turkey,protein,1,0,0,0,1,1,0,0,0
+bacon,protein,3,1,0,0,3,3,2,0,0
+soppressata,protein,3,0,1,1,2,3,0,0,0
+mortadella,protein,2,0,0,0,2,3,0,1,0
+sesame tuna salad,protein,2,0,1,0,2,2,0,2,0
+roast beef,protein,2,0,0,0,3,1,0,0,1
+prosciutto,protein,3,1,0,0,2,2,0,0,0
+house smoked ham,protein,2,1,0,0,2,1,0,0,0
+chorizo cantimpalo,protein,2,0,1,2,2,3,0,0,0
+pecan chicken salad,protein,1,1,1,0,1,2,2,2,1
+sous vide egg,protein,1,0,0,0,2,2,0,3,0
+manchego,cheese,2,0,1,0,2,2,0,0,0
+cheddar,cheese,2,0,1,0,2,2,0,1,0
+double-cream brie,cheese,1,0,0,0,1,3,0,3,0
+comte,cheese,2,1,0,0,3,2,0,1,0
+chevre,cheese,1,0,2,0,0,2,0,3,0
+mozzarella,cheese,1,0,0,0,0,2,0,2,0
+gruyere,cheese,2,1,0,0,3,2,0,1,0
+brillat-savarin,cheese,1,1,1,0,1,3,0,3,0
+truffle shuffle,cheese,1,0,0,0,2,3,0,3,1
+taleggio,cheese,2,0,1,0,3,2,0,3,1
+stilton,cheese,3,0,1,1,3,3,0,2,2
+cambozola,cheese,2,0,1,1,2,3,0,3,1
+roquefort,cheese,3,0,2,2,2,3,0,2,2
+tomato jam,condiment,0,3,2,0,1,0,0,1,0
+mayonnaise,condiment,1,0,1,0,0,3,0,3,0
+dijonnaise,condiment,1,0,2,1,0,2,0,2,1
+house mustard,condiment,1,0,2,2,0,0,0,1,2
+fig jam,condiment,0,3,1,0,0,0,0,1,0
+cranberry chutney,condiment,0,3,2,0,0,0,0,1,1
+quince paste,condiment,0,3,1,0,0,0,0,1,0
+harissa,condiment,1,0,1,3,1,1,0,1,1
+tomato-garlic confit,condiment,1,1,1,0,2,2,0,1,0
+honey,condiment,0,3,0,0,0,0,0,1,0
+dijon mustard,condiment,1,0,2,2,0,0,0,1,2
+butter,condiment,1,0,0,0,0,3,0,2,0
+olive oil,condiment,0,0,0,1,0,3,0,0,1
+sriracha,condiment,1,1,1,3,1,0,0,1,0
+balsamic,condiment,0,2,3,0,1,0,0,0,1
+red wine vinegar,condiment,0,0,3,0,0,0,0,0,1
+avocado,produce,0,0,0,0,0,2,0,3,0
+pickled onion,produce,0,1,3,0,0,0,2,0,0
+romaine,produce,0,0,0,0,0,0,3,0,1
+giardiniera,produce,1,0,3,2,0,1,3,0,1
+jalapeno,produce,0,0,1,3,0,0,2,0,1
+pickled carrot,produce,0,1,3,0,0,0,3,0,0
+cucumber,produce,0,0,0,0,0,0,3,0,0
+cilantro,produce,0,0,1,0,0,0,1,0,1
+greens,produce,0,0,0,1,0,0,2,0,2
+arugula,produce,0,0,0,2,0,0,2,0,3`;
+const CSV_DIMS = ["salty", "sweet", "acidic", "spicy", "savory", "fatty", "crunchy", "creamy", "bitter"];
+const DIMS = ["salty", "sweet", "savory", "acidic", "bitter", "spicy", "fatty", "crunchy", "creamy"];
+const HINTS = { salty: "", sweet: "", savory: "meaty, umami", acidic: "tangy, sour", bitter: "sharp, like arugula or blue cheese", spicy: "heat, bite", fatty: "rich", crunchy: "", creamy: "" };
 const CATS = [
   { key: "bread", label: "Bread", hint: "pick 1" },
   { key: "protein", label: "Protein", hint: "optional: pick none, 1 or more", multi: true },
@@ -332,7 +331,7 @@ const COLORS = {
   mortadella: "#f0a3a8", "sesame tuna salad": "#d8c79a", "roast beef": "#8a3b32", prosciutto: "#e07a7a",
   "house smoked ham": "#e89a8a", "chorizo cantimpalo": "#b8402e", "pecan chicken salad": "#e3cf9c",
   "sous vide egg": "#f5d142", manchego: "#f0dc9a", cheddar: "#f2a93b", "double-cream brie": "#f6efd8",
-  comte: "#eccb6a", chevre: "#f4f4ea", mozzarella: "#f1efe2", gruyere: "#e8c262", "sharp cheddar": "#f09a2a",
+  comte: "#eccb6a", chevre: "#f4f4ea", mozzarella: "#f1efe2", gruyere: "#e8c262",
   "brillat-savarin": "#faf3dc", "truffle shuffle": "#ece2c4", taleggio: "#f0d58c", stilton: "#e6dcc0",
   cambozola: "#f3ead0", roquefort: "#dfe3d6",
   "tomato jam": "#c8352e", mayonnaise: "#f6f0d0", dijonnaise: "#e6c65a", "house mustard": "#d6a92a",
@@ -443,11 +442,18 @@ function blank() { return { profile: null, sessions: [], gallery: [], ratings: {
 function normalize(d) {
   const b = blank();
   if (!d || typeof d !== "object") return b;
-  if (Array.isArray(d.profile) && d.profile.length === DIMS.length) b.profile = d.profile.map(Number);
-  if (Array.isArray(d.sessions)) b.sessions = d.sessions.slice(-30);
-  if (Array.isArray(d.gallery)) b.gallery = d.gallery.slice(-60).filter(g => g && typeof g === "object").map(fixEntry);
+  const p = padBitter(d.profile);
+  if (Array.isArray(p) && p.length === DIMS.length) b.profile = p.map(Number);
+  if (Array.isArray(d.sessions)) b.sessions = d.sessions.slice(-30).filter(x => x && typeof x === "object")
+    .map(x => Object.assign(x, { radar: padBitter(x.radar), profile: padBitter(x.profile) }));
+  if (Array.isArray(d.gallery)) b.gallery = d.gallery.slice(-60).filter(g => g && typeof g === "object").map(fixEntry)
+    .map(g => Object.assign(g, { profile: padBitter(g.profile) }));
   if (d.ratings && typeof d.ratings === "object") b.ratings = d.ratings;
   return b;
+}
+function padBitter(a) {                // profiles saved before bitter was added have 8 values: insert bitter = 0
+  if (!Array.isArray(a) || a.length !== DIMS.length - 1) return a;
+  const out = a.slice(); out.splice(DIMS.indexOf("bitter"), 0, 0); return out;
 }
 function fixEntry(g) {                 // entries saved by the first version of this page
   if (Array.isArray(g.items)) {
@@ -961,7 +967,7 @@ function viewTaste() {
   const rated = Object.keys(S.ratings).filter(n => BY[n]);
   const gaps = rated.map(n => {
     let best = null;
-    DIMS.forEach(d => { const me = S.ratings[n][d], cl = r1(BY[n].c[d] * 10 / 3); const g = Math.abs(me - cl); if (!best || g > best.g) best = { n, d, me, cl, g }; });
+    DIMS.forEach(d => { const me = S.ratings[n][d]; if (me == null) return; const cl = r1(BY[n].c[d] * 10 / 3); const g = Math.abs(me - cl); if (!best || g > best.g) best = { n, d, me, cl, g }; });
     return best;
   }).sort((a, b) => b.g - a.g).slice(0, 6);
   const likedN = S.gallery.filter(g => g.liked).length;
