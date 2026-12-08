@@ -4,8 +4,8 @@ import random
 import re
 from datetime import date
 
-import plotly.graph_objects as go
-import streamlit as st
+import plotly.graph_objects as go  # type: ignore[reportMissingImports]
+import streamlit as st  # type: ignore[reportMissingImports]
 
 import generator as g
 import sprites
@@ -14,17 +14,17 @@ sprites.set_categories(g.load_ingredients("claude"))
 st.set_page_config(page_title="Surprise Sandwich", page_icon=sprites.icon_image("ciabatta"), layout="centered")
 
 # Look and feel copied from web/prototype.html: deli-tile floor, ink-bordered pixel panels with hard shadows,
-# Press Start 2P for headings and Pixelify Sans for text. Colors also set in .streamlit/config.toml.
+# Jersey 10 for headings and buttons, VT323 for text (both pixel fonts, easier to read than the prototype's). Colors also set in .streamlit/config.toml.
 INK, PANEL, PANEL_2, TILE_2, MUTED = "#2b2140", "#fffdf6", "#f3efe2", "#bcdcc9", "#6b6180"
 MUSTARD, KETCHUP, PICKLE, CLAUDE = "#f2b632", "#e0533d", "#4f9a45", "#d97757"
 st.markdown("""
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&family=VT323&display=swap">
 <style>
 :root {
   --tile: #cfe6d8; --tile-2: #bcdcc9; --ink: #2b2140; --panel: #fffdf6; --panel-2: #f3efe2;
   --mustard: #f2b632; --ketchup: #e0533d; --pickle: #4f9a45; --muted: #6b6180; --claude: #d97757;
-  --display: "Press Start 2P", ui-monospace, Menlo, monospace;
-  --body: "Pixelify Sans", ui-monospace, Menlo, monospace;
+  --display: "Jersey 10", ui-monospace, Menlo, monospace;
+  --body: "VT323", ui-monospace, Menlo, monospace;
 }
 /* floor + one centered panel */
 .stApp { background: var(--tile) repeating-conic-gradient(var(--tile-2) 0 25%, var(--tile) 0 50%) 0 0 / 48px 48px; color: var(--ink); }
@@ -35,28 +35,31 @@ st.markdown("""
 /* type */
 .stApp, .stApp p, .stApp li, .stApp label, .stApp input, .stApp textarea, .stApp button,
 [data-testid="stMarkdownContainer"], [data-testid="stCaptionContainer"], [data-baseweb="select"] {
-  font-family: var(--body) !important; color: var(--ink); }
-.stApp p, .stApp li, [data-testid="stMarkdownContainer"] { font-size: 17px; line-height: 1.45; }
+  font-family: var(--body) !important; color: var(--ink); font-variant-ligatures: none; }
+.stApp p, .stApp li, [data-testid="stMarkdownContainer"] { font-size: 20px; line-height: 1.35; }
 .stApp h1, .stApp h2, .stApp h3, .stApp h4 {
   font-family: var(--display) !important; font-weight: 400 !important; color: var(--ink) !important;
-  letter-spacing: 0.02em; line-height: 1.6 !important; }
-.stApp h1 { font-size: 22px !important; }
-.stApp h2 { font-size: 15px !important; }
-.stApp h3 { font-size: 12px !important; }
-.stApp h4 { font-size: 11px !important; }
-[data-testid="stCaptionContainer"], .muted { color: var(--muted) !important; font-size: 15px; }
+  letter-spacing: 0.03em; line-height: 1.15 !important; }
+.stApp h1 { font-size: 44px !important; }
+.stApp h2 { font-size: 30px !important; }
+.stApp h3 { font-size: 24px !important; }
+.stApp h4 { font-size: 22px !important; }
+[data-testid="stCaptionContainer"], .muted { color: var(--muted) !important; font-size: 19px; }
 /* tabs look like the prototype's nav */
 .stTabs [data-baseweb="tab-list"] { gap: 10px; border: 0; }
 .stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] { display: none; }
-.stTabs [data-baseweb="tab"] { font-family: var(--display) !important; font-size: 10px; color: var(--ink);
+.stTabs [data-baseweb="tab"] { font-family: var(--display) !important; font-size: 20px; color: var(--ink);
   padding: 10px 12px; height: auto; border: 3px solid var(--ink); background: var(--panel); box-shadow: 3px 3px 0 var(--ink); }
-.stTabs [data-baseweb="tab"] p { font-family: var(--display) !important; font-size: 10px; }
+.stTabs [data-baseweb="tab"] p { font-family: var(--display) !important; font-size: 20px; letter-spacing: 0.03em; }
 .stTabs [aria-selected="true"] { background: var(--mustard); }
 /* buttons */
 .stButton button, [data-testid="stFormSubmitButton"] button {
   font-family: var(--display) !important; color: var(--ink) !important; background: var(--mustard) !important;
   border: 3px solid var(--ink) !important; border-radius: 0 !important; box-shadow: 4px 4px 0 var(--ink); padding: 12px 16px; }
-.stButton button p, [data-testid="stFormSubmitButton"] button p { font-family: var(--display) !important; font-size: 11px; }
+.stButton button p, [data-testid="stFormSubmitButton"] button p { font-family: var(--display) !important; font-size: 22px; letter-spacing: 0.03em; }
+/* Streamlit 1.68 cuts long button labels off with "…"; wrap them instead (e.g. "Rate my 3 ingredients" in the narrow plate column) */
+.stButton button *, [data-testid="stFormSubmitButton"] button * { white-space: normal !important; overflow: visible !important;
+  text-overflow: clip !important; line-height: 1.15; }
 .stButton button:hover, [data-testid="stFormSubmitButton"] button:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--ink); }
 .stButton button:active, [data-testid="stFormSubmitButton"] button:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
 /* inputs, forms, expanders, metrics, alerts: square ink borders */
@@ -65,8 +68,8 @@ st.markdown("""
 [data-testid="stForm"], [data-testid="stExpander"] details, [data-testid="stFileUploaderDropzone"] {
   border: 3px solid var(--ink) !important; border-radius: 0 !important; background: var(--panel-2); }
 [data-testid="stMetric"] { background: var(--panel-2); border: 3px solid var(--ink); padding: 12px 14px; }
-[data-testid="stMetricLabel"] p { font-size: 15px; color: var(--muted) !important; }
-[data-testid="stMetricValue"] { font-family: var(--display) !important; font-size: 20px; color: var(--ink); }
+[data-testid="stMetricLabel"] p { font-size: 19px; color: var(--muted) !important; }
+[data-testid="stMetricValue"] { font-family: var(--display) !important; font-size: 36px; color: var(--ink); }
 [data-testid="stAlert"] > div { border: 3px solid var(--ink); border-radius: 0; color: var(--ink); }
 [data-baseweb="tag"] { background: var(--mustard) !important; border: 2px solid var(--ink); border-radius: 0 !important; }
 [data-baseweb="tag"] span { color: var(--ink) !important; font-family: var(--body); }
@@ -76,24 +79,25 @@ hr { border-color: var(--ink) !important; border-top-width: 3px !important; }
 .card h4 { margin: 0 0 8px 0; }
 .card p { margin: 6px 0 0; }
 .tag { display: inline-block; background: var(--panel-2); color: var(--ink); border: 2px solid var(--ink);
-       padding: 2px 8px; margin: 3px 4px 3px 0; font-size: 15px; }
+       padding: 2px 8px; margin: 3px 4px 3px 0; font-size: 19px; }
 .tag.bread { background: #f1d9a8; } .tag.protein { background: #f6c9c0; } .tag.cheese { background: #fbe7a6; }
 .tag.condiment { background: #f7d2b2; } .tag.produce { background: #cfe8c3; }
-.hero-sub { color: var(--muted); font-size: 16px; }
+.hero-sub { color: var(--muted); font-size: 20px; }
 /* build -> rate -> shape flow (same pieces as the prototype) */
 .stages { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 4px 0 14px; }
-.stage { font-family: var(--display); font-size: 8px; line-height: 1.6; padding: 8px; border: 3px solid var(--ink);
+.stage { font-family: var(--display); font-size: 18px; line-height: 1.1; letter-spacing: 0.03em; padding: 8px; border: 3px solid var(--ink);
          background: var(--panel-2); color: var(--muted); }
 .stage.on { background: var(--mustard); color: var(--ink); }
 .stage.done { background: var(--pickle); color: var(--panel); }
 [data-testid="stButtonGroup"] button { font-family: var(--body) !important; border: 3px solid var(--ink) !important;
   border-radius: 0 !important; background: var(--panel) !important; color: var(--ink) !important; }
-[data-testid="stButtonGroup"] button p { font-size: 15px; }
-[data-testid="stButtonGroup"] button[kind="pillsActive"], [data-testid="stBaseButton-pillsActive"] {
+[data-testid="stButtonGroup"] button p { font-size: 19px; }
+[data-testid="stButtonGroup"] button[kind="pillsActive"], [data-testid="stBaseButton-pillsActive"],
+[data-testid="stButtonGroup"] button:is([aria-pressed="true"], [aria-checked="true"]) {
   background: var(--mustard) !important; box-shadow: inset 0 0 0 2px var(--panel); }
 .plate { background: var(--panel-2); border: 4px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 14px; margin-bottom: 14px; }
 .picklist { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 4px; }
-.picklist li { display: flex; justify-content: space-between; gap: 8px; border-bottom: 2px dotted var(--tile-2); font-size: 15px; }
+.picklist li { display: flex; justify-content: space-between; gap: 8px; border-bottom: 2px dotted var(--tile-2); font-size: 19px; }
 .picklist li span:first-child { color: var(--muted); }
 .picklist li span:last-child { text-align: right; }
 .spread { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
@@ -102,11 +106,11 @@ hr { border-color: var(--ink) !important; border-top-width: 3px !important; }
 .pip.done { background: var(--pickle); } .pip.on { background: var(--mustard); }
 .rate-hero { display: grid; justify-items: start; gap: 10px; padding-top: 8px; }
 .compare { background: var(--panel-2); border: 3px solid var(--ink); padding: 12px 14px; margin: 8px 0 12px; }
-.compare .legend { display: flex; gap: 14px; margin-bottom: 6px; font-size: 15px; }
+.compare .legend { display: flex; gap: 14px; margin-bottom: 6px; font-size: 19px; }
 .compare .legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 6px;
   border: 2px solid var(--ink); vertical-align: -1px; }
 .compare .legend .you::before { background: var(--mustard); } .compare .legend .cl::before { background: var(--claude); }
-.cmp-row { display: grid; grid-template-columns: 80px 1fr 70px; gap: 10px; align-items: center; font-size: 15px; }
+.cmp-row { display: grid; grid-template-columns: 80px 1fr 70px; gap: 10px; align-items: center; font-size: 19px; }
 .cmp-row .bars { display: grid; gap: 3px; }
 .cmp-row .bar { height: 9px; background: var(--panel); border: 2px solid var(--ink); }
 .cmp-row .bar i { display: block; height: 100%; background: var(--mustard); }
@@ -123,11 +127,13 @@ img.sprite { image-rendering: pixelated; image-rendering: crisp-edges; display: 
 .hero-stack img:nth-child(2) { animation-delay: .2s; } .hero-stack img:nth-child(3) { animation-delay: .4s; }
 .hero-stack img:nth-child(4) { animation-delay: .6s; } .hero-stack img:nth-child(5) { animation-delay: .8s; }
 img.bob { animation: bob 1s steps(2) infinite; }
-[data-testid="stButtonGroup"] [data-baseweb="button-group"] > button { flex-direction: column; gap: 4px;
+/* older Streamlit renders pills in a baseweb button-group; 1.68 uses a role=toolbar (multi) or radiogroup (single) that scrolls sideways, so wrap it */
+[data-testid="stButtonGroup"] :is([role="toolbar"], [role="radiogroup"]) { flex-wrap: wrap; overflow: visible; }
+[data-testid="stButtonGroup"] :is([data-baseweb="button-group"], [role="toolbar"], [role="radiogroup"]) > button { display: flex; align-items: center; flex-direction: column; gap: 4px;
   min-width: 104px; min-height: 88px; padding: 8px 6px !important; }
-[data-testid="stButtonGroup"] [data-baseweb="button-group"] > button::before { content: ""; width: 44px; height: 37px;
+[data-testid="stButtonGroup"] :is([data-baseweb="button-group"], [role="toolbar"], [role="radiogroup"]) > button::before { content: ""; width: 44px; height: 37px;
   background: center / contain no-repeat; image-rendering: pixelated; }
-[data-testid="stButtonGroup"] [data-baseweb="button-group"] > button:hover::before { animation: bob .5s steps(2) infinite; }
+[data-testid="stButtonGroup"] :is([data-baseweb="button-group"], [role="toolbar"], [role="radiogroup"]) > button:hover::before { animation: bob .5s steps(2) infinite; }
 .plate-stack { display: flex; justify-content: center; align-items: flex-end; min-height: 140px; margin: 10px 0;
   border-bottom: 10px solid var(--ink); padding-bottom: 2px; }
 .card { display: grid; grid-template-columns: auto 1fr; column-gap: 16px; }
@@ -201,7 +207,7 @@ def radar(series, rmax=3, key=None):
     grid = dict(gridcolor=TILE_2, linecolor=INK, tickfont=dict(color=MUTED))
     fig.update_layout(polar=dict(bgcolor=PANEL_2, radialaxis=dict(range=[0, rmax], tickvals=list(range(0, rmax + 1, 1 if rmax <= 3 else 2)), **grid),
                                  angularaxis=dict(gridcolor=TILE_2, linecolor=INK, tickfont=dict(color=INK, size=14))),
-                      font=dict(family="Pixelify Sans, monospace", color=INK, size=15),
+                      font=dict(family="VT323, monospace", color=INK, size=18),
                       paper_bgcolor="rgba(0,0,0,0)", margin=dict(l=40, r=40, t=30, b=30),
                       legend=dict(orientation="h", y=-0.12), height=440)
     st.plotly_chart(fig, key=key)  # fills the column by default

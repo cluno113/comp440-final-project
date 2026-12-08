@@ -4,7 +4,7 @@ Inputs the app and scripts read.
 
 | File | What it is |
 |---|---|
-| `ingredients_claude.csv` | The 53 ingredients on the Cheese Shop line, including the 6 add-on cheeses, balsamic and red wine vinegar, each with its category (bread, protein, cheese, condiment, produce) and Claude's 0–3 score for salty, sweet, acidic, spicy, umami, fatty, crunchy and creamy |
+| `ingredients_claude.csv` | The 52 ingredients on the Cheese Shop line, including the 6 add-on cheeses, balsamic and red wine vinegar, each with its category (bread, protein, cheese, condiment, produce) and Claude's 0–3 score for salty, sweet, acidic, spicy, umami, fatty, crunchy and creamy |
 | `cheese_shop_menu_original.csv` | The Cheese Shop menu as written: name, price, description, notes (add-ons like "make it fancy/stinky +2.5", "bacon +2") |
 | `cheese_addons.csv` | The cheeses behind the menu's add-ons: **make it fancy** (+$2.50) swaps in a triple-cream brie (brillat-savarin, truffle shuffle); **make it stinky** (+$2.50) swaps in a stinky cheese (taleggio, stilton, cambozola, roquefort). Their flavor scores are in `ingredients_claude.csv`, so employees rate them on the ingredient form like any other ingredient, and the prototype picks the one that best fits the customer's flavor profile |
 | `employee_ratings_new_ingredients.csv` | Employee 0–3 ratings of the 8 ingredients added after the main form (the 6 add-on cheeses, balsamic, red wine vinegar), in the same column format as the ingredient form's responses (`taleggio [Salty]`, …), so `scripts/process_expert_form.py` can read it. One row per employee |

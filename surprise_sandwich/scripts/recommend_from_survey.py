@@ -6,8 +6,10 @@ How it works
        "Likes and dislikes". Up to 2 familiar ones get a small bonus (smaller for adventurous people),
        ingredients they say they love get a bigger one, and ones in a "hate" sentence are excluded.
        "too spicy" caps the sandwich's spicy score at 1.
-    3. Search every sandwich with exactly 1 bread, 1 protein, 1 cheese, 1 condiment and 1 produce:
-       2 x 11 x 8 x 14 x 10 = 24,640 combinations.
+    3. Search every core of exactly 1 bread, 1 protein and 1 cheese (2 x 11 x 15 = 330). For each core, add
+       condiments and produce one at a time, each time taking the one that raises the score most, and stop
+       when none raises it (at most 3 of each). So every condiment and produce on the sandwich is there because
+       it brought the flavor closer to the target. Same rule as surpriseMatch() in web/prototype.html.
     4. Sandwich flavor profile = max of each dimension across its ingredients (same as generator.py).
        Score = closeness to the taste target (1 - mean absolute gap / 3) + familiarity bonus.
     5. Keep the top 3 sandwiches that differ by at least 2 ingredients.
@@ -39,7 +41,9 @@ from flavor_map import DIMS, load_profiles  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 FIG = ROOT / "figures"
-RULES = {"bread": (1, 1), "protein": (1, 1), "cheese": (1, 1), "condiment": (1, 1), "produce": (1, 1)}
+CORE = ["bread", "protein", "cheese"]   # exactly 1 of each
+EXTRAS = ["condiment", "produce"]       # 0-3 of each, added while they improve the fit
+MAX_EXTRA = 3
 # survey wording -> Cheese Shop ingredient (only clear matches)
 ALIASES = {
     "brie": "double-cream brie", "creme brie": "double-cream brie", "pickled red onion": "pickled onion",
@@ -90,50 +94,57 @@ def read_survey(names):
     return people
 
 
-def options(ing, cat, exclude):
-    """All allowed subsets for one category: list of (names, max-profile)."""
-    items = [i for i in ing.index[ing["category"] == cat] if i not in exclude]
-    lo, hi = RULES[cat]
-    out = []
-    for n in range(lo, hi + 1):
-        for combo in itertools.combinations(items, n):
-            prof = ing.loc[list(combo), DIMS].max().values if combo else np.zeros(len(DIMS))
-            out.append((combo, prof.astype(float)))
-    return out
-
-
 def recommend(person, ing, top=3):
     exclude = set(person["hates"])
     if "veg" in person["diet"].lower():
         exclude |= set(ing.index[ing["category"] == "protein"])
-    cats = list(RULES)
-    opts = {c: options(ing, c, exclude) for c in cats}
+    by = {c: [i for i in ing.index[ing["category"] == c] if i not in exclude] for c in CORE + EXTRAS}
+    if not by["protein"]:
+        by["protein"] = [None]  # vegetarian: no protein
+    prof_of = {i: ing.loc[i, DIMS].values.astype(float) for c in by for i in by[c] if i}
     like_w = .015 * (6 - person["adventure"])  # adventure 5 -> small bonus, 1 -> big bonus
     liked, loved = person["likes"], person["loves"]
+    spicy = DIMS.index("spicy")
 
-    # combine categories step by step, keeping profiles as arrays: profile = elementwise max
-    names, prof, n_liked, n_loved = [()], np.zeros((1, len(DIMS))), np.zeros(1), np.zeros(1)
-    for c in cats:
-        o_names = [n for n, _ in opts[c]]
-        o_prof = np.array([p for _, p in opts[c]])
-        o_bonus = np.array([len(set(n) & liked) for n in o_names], float)  # count; capped below
-        o_love = np.array([len(set(n) & loved) for n in o_names], float)
-        prof = np.maximum(prof[:, None, :], o_prof[None, :, :]).reshape(-1, len(DIMS))
-        n_liked = (n_liked[:, None] + o_bonus[None, :]).ravel()
-        n_loved = (n_loved[:, None] + o_love[None, :]).ravel()
-        names = [a + b for a in names for b in o_names]
-    closeness = 1 - np.abs(prof - person["target"]).mean(1) / 3
-    # familiarity: up to 2 liked ingredients count (so it doesn't just stuff in every favorite),
-    # ingredients they explicitly said they love count more
-    score = closeness + like_w * np.minimum(n_liked, 2) + .05 * np.minimum(n_loved, 2)
-    score[prof[:, DIMS.index("spicy")] > person["spicy_cap"]] = -np.inf
+    def evaluate(items):
+        prof = np.max([prof_of[i] for i in items], axis=0)
+        closeness = 1 - np.abs(prof - person["target"]).mean() / 3
+        # familiarity: up to 2 liked ingredients count (so it doesn't just stuff in every favorite),
+        # ingredients they explicitly said they love count more
+        s = set(items)
+        score = closeness + like_w * min(len(s & liked), 2) + .05 * min(len(s & loved), 2)
+        if prof[spicy] > person["spicy_cap"]:
+            score = -np.inf
+        return score, closeness, prof
+
+    cands = []
+    for core in itertools.product(*(by[c] for c in CORE)):
+        items = [i for i in core if i]
+        score, closeness, prof = evaluate(items)
+        counts = dict.fromkeys(EXTRAS, 0)
+        while True:  # greedy: add the condiment or produce that improves the score most
+            best = None
+            for c in EXTRAS:
+                if counts[c] >= MAX_EXTRA:
+                    continue
+                for n in by[c]:
+                    if n in items:
+                        continue
+                    r = evaluate(items + [n])
+                    if r[0] > (best[1][0] if best else score) + 1e-9:
+                        best = (n, r, c)
+            if not best:
+                break
+            items.append(best[0]); counts[best[2]] += 1
+            score, closeness, prof = best[1]
+        cands.append({"items": tuple(items), "profile": prof, "closeness": closeness, "score": score,
+                      "liked_used": sorted(set(items) & (liked | loved))})
 
     picks = []
-    for i in np.argsort(score)[::-1]:
-        s = set(names[i])
+    for c in sorted(cands, key=lambda c: -c["score"]):
+        s = set(c["items"])
         if all(len(s ^ set(p["items"])) >= 4 for p in picks):  # differ by >= 2 swaps
-            picks.append({"items": names[i], "profile": prof[i], "closeness": closeness[i], "score": score[i],
-                          "liked_used": sorted(s & (liked | loved))})
+            picks.append(c)
         if len(picks) == top:
             break
     return picks
@@ -178,7 +189,7 @@ def main(responses=None):
         ax.set_yticks([1, 2, 3], ["1", "2", "3"], fontsize=8, color="#888")
         bread = [i for i in best["items"] if ing.loc[i, "category"] == "bread"][0]
         fill = [i for i in best["items"] if ing.loc[i, "category"] != "bread"]
-        ax.set_title(f"{p['name']}\n{bread}: " + ", ".join(fill[:3]) + ("\n" + ", ".join(fill[3:]) if fill[3:] else "")
+        ax.set_title(f"{p['name']}\n{bread}: " + "\n".join(", ".join(fill[k:k + 3]) for k in range(0, len(fill), 3))
                      + f"\ncloseness {best['closeness']:.2f}", fontsize=10, pad=18)
     handles, labels = axes[0].get_legend_handles_labels()
     who = "Cheese Shop employees" if source == "employees" else "Claude"

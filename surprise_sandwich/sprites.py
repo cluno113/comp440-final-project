@@ -126,7 +126,6 @@ COLORS = {
     'chevre': '#f4f4ea',
     'mozzarella': '#f1efe2',
     'gruyere': '#e8c262',
-    'sharp cheddar': '#f09a2a',
     'brillat-savarin': '#faf3dc',
     'truffle shuffle': '#ece2c4',
     'taleggio': '#f0d58c',
@@ -246,5 +245,5 @@ def icon_image(name, scale=8, category=None):
 def pill_css(key, names, size=40):
     """CSS that puts each ingredient's icon on its st.pills button (buttons are in the same order as names)."""
     return "".join(
-        f'.st-key-{key} [data-baseweb="button-group"] > button:nth-of-type({i})::before'
+        f'.st-key-{key} :is([data-baseweb="button-group"], [role="toolbar"], [role="radiogroup"]) > button:nth-of-type({i})::before'
         f'{{background-image:url("{icon_uri(n)}")}}' for i, n in enumerate(names, 1))

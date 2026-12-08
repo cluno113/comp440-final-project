@@ -68,21 +68,23 @@ Run `python scripts/recommend_from_survey.py "path/to/responses.csv" data/employ
 How it builds each person's sandwich:
 1. **Taste target:** average the 0–3 flavor ratings the person gave their 3 favorite sandwiches.
 2. **Likes and dislikes:** find Cheese Shop ingredients named in their favorites or in "Likes and dislikes." Up to 2 familiar ingredients get a small bonus, which is smaller for more adventurous people. Ingredients they say they love get a bigger bonus. Anything in a "hate" sentence is excluded, and "too spicy" limits the sandwich's spicy score to 1.
-3. **Search:** score every sandwich with exactly 1 bread, 1 protein, 1 cheese, 1 condiment and 1 produce (2 × 11 × 14 × 16 × 10 = 49,280 sandwiches). A sandwich's profile is the highest score among its ingredients on each flavor, the same way `generator.py` does it.
+3. **Search:** try every base of exactly 1 bread, 1 protein and 1 cheese (2 × 11 × 15 = 330). For each base, add condiments and produce one at a time, each time taking the one that improves the score most, and stop when nothing improves it (at most 3 of each). That way every condiment and produce on the sandwich is there because it brings the flavor closer to the target, and a sandwich can end up with none. This is the same rule the web prototype uses for its no-AI sandwich. A sandwich's profile is the highest score among its ingredients on each flavor, the same way `generator.py` does it.
 4. **Score:** closeness to the taste target (1 − mean gap ÷ 3) plus the familiarity bonus. The script keeps the top 3, each differing from the others by at least 2 ingredients.
 
 Top picks using the employees' ingredient scores:
 
-| Person | Bread | Protein | Cheese | Condiment | Produce | Closeness |
+| Person | Bread | Protein | Cheese | Condiments | Produce | Closeness |
 |---|---|---|---|---|---|---|
-| Shaylee | ciabatta | soppressata | manchego | mayonnaise | arugula | 0.91 |
-| Claire | baguette | sesame tuna salad | taleggio | dijon mustard | avocado | 0.94 |
+| Shaylee | ciabatta | soppressata | cheddar | mayonnaise | arugula, pickled onion | 0.88 |
+| Claire | baguette | pecan chicken salad | taleggio | dijon mustard, olive oil, tomato jam | arugula | 0.95 |
 | Dino | baguette | soppressata | manchego | olive oil | cucumber | 0.93 |
-| Oscar | ciabatta | roast beef | manchego | mayonnaise | greens | 0.81 |
+| Oscar | ciabatta | sous vide egg | manchego | mayonnaise | avocado, greens | 0.81 |
 
-- Soppressata tops 2 of the 4 sandwiches because employees rated it high on salty, umami and fatty at once, and manchego is the cheese in 3 of them.
+- Soppressata tops 2 of the 4 sandwiches because employees rated it high on salty, umami and fatty at once.
+- Most sandwiches stop at 1–2 condiments and 1–2 produce: once those cover the flavors the base is missing, adding more only overshoots. Claire's target is the broadest, so hers takes 3 condiments.
+- Shaylee's pickled onion is there because she said she loves it. It pushes her sandwich's acidity well past her target, but the love bonus outweighs that.
 - Claire's top pick uses taleggio, one of the add-on cheeses rated by one employee only.
-- With Claude's ingredient scores, the proteins shift to house smoked ham or prosciutto, and tomato-garlic confit shows up often. Which scores you use changes the recommendation.
+- With Claude's ingredient scores, the proteins shift to prosciutto, sesame tuna salad, turkey or roast beef, tomato-garlic confit shows up often, and two top picks (Shaylee's #3, Oscar's #1) have no condiment at all. Which scores you use changes the recommendation.
 - Matching flavor scores isn't the same as making a good sandwich. This method has no sense of which ingredients go well together, which is what we compare against Claude and the employees.
 - Bread limits the fit. Oscar's favorites have almost no crunch, but both breads are crunchy.
 
@@ -111,7 +113,7 @@ Key files:
 
 | File | What it is |
 |---|---|
-| `data/ingredients_claude.csv` | Claude's 0–3 flavor scores for the 53 ingredients on the line |
+| `data/ingredients_claude.csv` | Claude's 0–3 flavor scores for the 52 ingredients on the line |
 | `data/cheese_addons.csv` | Which cheeses "make it fancy" (triple-cream brie) and "make it stinky" swap in |
 | `data/cheese_shop_menu_original.csv` | The Cheese Shop menu as written, with prices and add-ons |
 | `data/cheese_shop_menu.csv` | That menu split into our ingredients, used for menu matching. Row 1 is the surprise sandwich and its rule |
