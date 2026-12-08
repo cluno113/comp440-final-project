@@ -46,12 +46,15 @@ st.markdown("""
 .stApp h4 { font-size: 22px !important; }
 [data-testid="stCaptionContainer"], .muted { color: var(--muted) !important; font-size: 19px; }
 /* tabs look like the prototype's nav */
-.stTabs [data-baseweb="tab-list"] { gap: 10px; border: 0; }
-.stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] { display: none; }
-.stTabs [data-baseweb="tab"] { font-family: var(--display) !important; font-size: 20px; color: var(--ink);
+/* older Streamlit uses baseweb tabs; 1.68 uses role=tablist/tab with a SelectionIndicator underline */
+.stTabs :is([data-baseweb="tab-list"], [role="tablist"]) { gap: 10px; border: 0 !important; box-shadow: none !important;
+  flex-wrap: wrap; overflow: visible; padding: 0 6px 6px 0; }
+.stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"], .stTabs .react-aria-SelectionIndicator { display: none !important; }
+.stTabs [role="tablist"]::after, [data-testid^="stTabsScroll"] { display: none !important; }
+.stTabs :is([data-baseweb="tab"], [role="tab"]) { font-family: var(--display) !important; font-size: 20px; color: var(--ink);
   padding: 10px 12px; height: auto; border: 3px solid var(--ink); background: var(--panel); box-shadow: 3px 3px 0 var(--ink); }
-.stTabs [data-baseweb="tab"] p { font-family: var(--display) !important; font-size: 20px; letter-spacing: 0.03em; }
-.stTabs [aria-selected="true"] { background: var(--mustard); }
+.stTabs :is([data-baseweb="tab"], [role="tab"]) p { font-family: var(--display) !important; font-size: 20px; letter-spacing: 0.03em; }
+.stTabs :is([data-baseweb="tab"], [role="tab"])[aria-selected="true"] { background: var(--mustard); }
 /* buttons */
 .stButton button, [data-testid="stFormSubmitButton"] button {
   font-family: var(--display) !important; color: var(--ink) !important; background: var(--mustard) !important;
@@ -122,6 +125,7 @@ img.sprite { image-rendering: pixelated; image-rendering: crisp-edges; display: 
 @keyframes bob { 50% { transform: translateY(-6px); } }
 .hero { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center; margin-bottom: 10px; }
 .hero h1 { margin: 0 0 6px !important; padding: 0 !important; }
+@media (max-width: 640px) { .hero { grid-template-columns: 1fr; gap: 10px; } .stApp .hero h1 { font-size: 34px !important; } }
 .hero-stack { display: flex; gap: 6px; align-items: flex-end; }
 .hero-stack img { animation: bob 1.2s steps(2) infinite; }
 .hero-stack img:nth-child(2) { animation-delay: .2s; } .hero-stack img:nth-child(3) { animation-delay: .4s; }
@@ -149,8 +153,8 @@ st.markdown(f"<style>{sprites.size_css()}</style>", unsafe_allow_html=True)
 
 HERO = "".join(sprites.icon(n, 40) for n in ["baguette", "prosciutto", "comte", "fig jam", "arugula"])
 st.markdown(f"<div class='hero'><div class='hero-stack'>{HERO}</div><div><h1>Surprise Sandwich</h1>"
-            "<span class='hero-sub'>Can an AI capture a cheese shop expert's instincts? "
-            "COMP 440 · Collective Intelligence · Macalester</span></div></div>", unsafe_allow_html=True)
+            "<span class='hero-sub'>Can an AI capture the St. Paul Cheese Shop's expert instincts? "
+            "COMP440 · Collective Intelligence · Macalester College</span></div></div>", unsafe_allow_html=True)
 
 claude_ing = g.load_ingredients("claude")
 expert_ing = g.load_ingredients("expert")
@@ -269,7 +273,7 @@ def reset_round(ss):
 
 
 # ---------------- tabs ----------------
-tab1, tab2, tab3 = st.tabs(["Surprise me", "Log a real surprise sandwich", "About"])
+tab3, tab1, tab2 = st.tabs(["About", "Surprise me", "Log a real surprise sandwich"])  # About first, open on load
 
 # ===== TAB 1: blind agent vs expert =====
 with tab1:
