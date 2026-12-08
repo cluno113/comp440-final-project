@@ -2,15 +2,20 @@
 
 COMP 440 (Collective Intelligence) final project, Macalester College. Claire, Dino, Shaylee.
 
-**Research question:** How well can domain expertise in food pairing be captured? We compare expert, crowd-aggregated, and LLM-generated sandwich recommendations for the Cheese Shop (Saint Paul, MN).
+**Research question:**\
+How well can domain expertise in food pairing be captured? We compare expert, crowd-aggregated, and LLM-generated sandwich recommendations for the Cheese Shop (Saint Paul, MN).
 
-**What we're recreating: the surprise sandwich.** "Surprise!" is an item on the Cheese Shop menu. The customer doesn't choose anything. The employee on the line builds it with 1 bread, 1 protein and 1 cheese, plus as many condiments and produce as they think it needs. Every sandwich this project generates, from Claude or from the no-AI method, follows that same rule so it could be ordered as a real surprise.
+**What we're recreating: the surprise sandwich.**\
+"Surprise!" is an item on the Cheese Shop menu. The customer doesn't choose anything. The employee on the line builds it with 1 bread, 1 protein and 1 cheese, plus as many condiments and produce as they think it needs. Every sandwich this project generates, from Claude or from the no-AI method, follows that same rule so it could be ordered as a real surprise.
 
 ## What the app does
-- **Surprise me:** build your flavor persona the same way as the web prototype: **Build** your favorite sandwich from the Cheese Shop line (only the bread is required), **Rate** each ingredient 0–10 on the 8 flavors and see how your ratings compare with Claude's, then **Shape** the flavor you want on a radar chart. That shape becomes your taste profile. Then you get two sandwiches. One comes from Claude (the agent). The other is the staff-designed menu sandwich that best matches your taste profile, computed from expert ratings with no AI involved. Rate both blind, then see the reveal: explanations, agreement scores, a radar chart, the experts' own words, and where Claude disagrees with the experts.
+- **Surprise me:**\
+  Build your flavor persona the same way as the web prototype: **Build** your favorite sandwich from the Cheese Shop line (only the bread is required), **Rate** each ingredient 0–10 on the 8 flavors and see how your ratings compare with Claude's, then **Shape** the flavor you want on a radar chart. That shape becomes your taste profile. Then you get two sandwiches. One comes from Claude (the agent). The other is the staff-designed menu sandwich that best matches your taste profile, computed from expert ratings with no AI involved. Rate both blind, then see the reveal: explanations, agreement scores, a radar chart, the experts' own words, and where Claude disagrees with the experts.
   - Claude builds a surprise sandwich from the Cheese Shop ingredient list: exactly 1 bread, 1 protein (a non-meat protein for vegetarians) and 1 cheese, plus any number of condiments and produce. If it breaks a rule, the app sends the errors back and asks once more.
-- **Log a real surprise sandwich:** order a real "surprise!" at the shop, log what the employee made, and compare it with what Claude would have made from the same information.
-- **About:** this README, figures included, so visitors can see the research behind the app.
+- **Log a real surprise sandwich:**\
+  Order a real "surprise!" at the shop, log what the employee made, and compare it with what Claude would have made from the same information.
+- **About:**\
+  This README, figures included, so visitors can see the research behind the app.
 
 Every result is logged to `outputs/` as research data.
 
@@ -52,7 +57,7 @@ We borrow the method remote sensing uses to classify land cover. Each ingredient
 
 | Employee classes | Claude classes |
 |---|---|
-| **umami + fatty (22):** meats, the original cheeses (except chèvre and brie), taleggio, mayo, butter, olive oil, avocado, egg | **umami + fatty (18):** meats, hard cheeses, taleggio, stilton, roquefort, tomato-garlic confit |
+| **umami + fatty (21):** meats, the original cheeses (except chèvre and brie), taleggio, mayo, butter, olive oil, avocado, egg | **umami + fatty (17):** meats, hard cheeses, taleggio, stilton, roquefort, tomato-garlic confit |
 | **creamy + fatty (6):** brillat-savarin, truffle shuffle, cambozola, stilton, roquefort, double-cream brie | **fatty + creamy (13):** soft cheeses (brie, chèvre, mozzarella, the triple-creams, cambozola), mayo, butter, avocado, egg |
 | **crunchy (9):** breads and greens | **crunchy + acidic (16):** breads, greens, mustards, hot sauces, pickles, red wine vinegar |
 | **acidic + sweet (16):** jams, honey, chutney, quince, balsamic, mustards, hot sauces, pickled onion, giardiniera, chèvre, red wine vinegar | **sweet + acidic (6):** jams, honey, chutney, quince, balsamic |
@@ -66,10 +71,14 @@ Both agree on a crunchy group of breads and greens, and both lump meats with sav
 Run `python scripts/recommend_from_survey.py "path/to/responses.csv" data/employee_ratings_new_ingredients.csv` (employee scores) or with no argument (Claude's scores). It reads `data/sandwich_preference.csv`.
 
 How it builds each person's sandwich:
-1. **Taste target:** average the 0–3 flavor ratings the person gave their 3 favorite sandwiches.
-2. **Likes and dislikes:** find Cheese Shop ingredients named in their favorites or in "Likes and dislikes." Up to 2 familiar ingredients get a small bonus, which is smaller for more adventurous people. Ingredients they say they love get a bigger bonus. Anything in a "hate" sentence is excluded, and "too spicy" limits the sandwich's spicy score to 1.
-3. **Search:** try every base of exactly 1 bread, 1 protein and 1 cheese (2 × 11 × 15 = 330). For each base, add condiments and produce one at a time, each time taking the one that improves the score most, and stop when nothing improves it (at most 3 of each). That way every condiment and produce on the sandwich is there because it brings the flavor closer to the target, and a sandwich can end up with none. This is the same rule the web prototype uses for its no-AI sandwich. A sandwich's profile is the highest score among its ingredients on each flavor, the same way `generator.py` does it.
-4. **Score:** closeness to the taste target (1 − mean gap ÷ 3) plus the familiarity bonus. The script keeps the top 3, each differing from the others by at least 2 ingredients.
+1. **Taste target:**\
+   Average the 0–3 flavor ratings the person gave their 3 favorite sandwiches.
+2. **Likes and dislikes:**\
+   Find Cheese Shop ingredients named in their favorites or in "Likes and dislikes." Up to 2 familiar ingredients get a small bonus, which is smaller for more adventurous people. Ingredients they say they love get a bigger bonus. Anything in a "hate" sentence is excluded, and "too spicy" limits the sandwich's spicy score to 1.
+3. **Search:**\
+   Try every base of exactly 1 bread, 1 protein and 1 cheese (2 × 11 × 15 = 330). For each base, add condiments and produce one at a time, each time taking the one that improves the score most, and stop when nothing improves it (at most 3 of each). That way every condiment and produce on the sandwich is there because it brings the flavor closer to the target, and a sandwich can end up with none. This is the same rule the web prototype uses for its no-AI sandwich. A sandwich's profile is the highest score among its ingredients on each flavor, the same way `generator.py` does it.
+4. **Score:**\
+   Closeness to the taste target (1 − mean gap ÷ 3) plus the familiarity bonus. The script keeps the top 3, each differing from the others by at least 2 ingredients.
 
 Top picks using the employees' ingredient scores:
 

@@ -40,6 +40,8 @@ st.markdown("""
 .stApp h1, .stApp h2, .stApp h3, .stApp h4 {
   font-family: var(--display) !important; font-weight: 400 !important; color: var(--ink) !important;
   letter-spacing: 0.03em; line-height: 1.15 !important; }
+/* VT323 has no bold, so bold text (e.g. the About tab's "Research question:" labels) uses the heading font */
+.stApp strong, .stApp b { font-family: var(--display) !important; font-weight: 400; font-size: 1.1em; letter-spacing: 0.03em; }
 .stApp h1 { font-size: 44px !important; }
 .stApp h2 { font-size: 30px !important; }
 .stApp h3 { font-size: 24px !important; }
