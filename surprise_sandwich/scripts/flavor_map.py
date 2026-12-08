@@ -2,10 +2,10 @@
 
 The analogy:
     pixel             -> ingredient
-    spectral bands    -> the 8 flavor dimensions (salty, sweet, ... creamy)
-    spectral signature-> an ingredient's 0-3 profile across those 8 "bands"
+    spectral bands    -> the 9 flavor dimensions (salty, sweet, ... creamy, bitter)
+    spectral signature-> an ingredient's 0-3 profile across those 9 "bands"
     unsupervised classification (k-means) -> "flavor classes" (like water / urban / vegetation)
-    PCA               -> squash 8 bands onto a 2D "flavor plane" we can look at
+    PCA               -> squash 9 bands onto a 2D "flavor plane" we can look at
 
 Usage:
     python scripts/flavor_map.py "path/to/Cheese Shop Ingredient Flavor Profiles (Responses).csv" \
@@ -15,7 +15,7 @@ Usage:
 Writes (to figures/):
     4_flavor_map_<source>.png/.svg         ingredients on the flavor plane, colored by flavor class
     5_flavor_signatures_<source>.png/.svg  "spectral signature" of each flavor class
-    flavor_classes_<source>.csv            ingredient, category, flavor class, map x/y, 8 scores
+    flavor_classes_<source>.csv            ingredient, category, flavor class, map x/y, 9 scores
 """
 import re
 import sys
@@ -34,7 +34,8 @@ from responses import read_responses  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 FIG = ROOT / "figures"
-DIMS = ["salty", "sweet", "acidic", "spicy", "umami", "fatty", "crunchy", "creamy"]
+FORM_DIMS = ["salty", "sweet", "acidic", "spicy", "umami", "fatty", "crunchy", "creamy"]   # on the employee form
+DIMS = FORM_DIMS + ["bitter"]   # bitter was rated later by one employee: data/employee_ratings_bitter.csv
 PALETTE = ["#d97a3a", "#3a7bd5", "#4caf50", "#c2185b", "#8e6bbf", "#e0b000", "#00897b", "#6d4c41"]
 MARKERS = {"bread": "s", "protein": "o", "cheese": "D", "condiment": "^", "produce": "P"}
 SEED = 440
@@ -53,7 +54,12 @@ def load_profiles(responses=None):
             vals = resp[col].dropna().astype(str).str[0].astype(int)  # "2 - Some" -> 2
             rows.append((m.group(1).strip().lower(), m.group(2).lower(), vals.mean()))
     avg = pd.DataFrame(rows, columns=["ingredient", "dim", "score"]).pivot(index="ingredient", columns="dim", values="score")
-    avg = avg[DIMS].join(claude.set_index("ingredient")[["category"]], how="inner")
+    avg = avg[FORM_DIMS].join(claude.set_index("ingredient")[["category"]], how="inner")
+    bitter = pd.read_csv(ROOT / "data" / "employee_ratings_bitter.csv").set_index("ingredient")["bitter"]
+    avg["bitter"] = bitter.reindex(avg.index)
+    if avg["bitter"].isna().any():
+        sys.exit(f"No employee bitter rating for: {list(avg.index[avg['bitter'].isna()])} "
+                 "(run scripts/rate_bitter.py --unrated)")
     return avg, "employees"
 
 
@@ -95,12 +101,15 @@ def silhouette(X, lab):
     return float(np.mean(s))
 
 
-def name_class(centroid):
-    """Name a class after its two strongest 'bands', e.g. 'fatty + umami'."""
+def name_class(centroid, third=False):
+    """Name a class after its two strongest 'bands', e.g. 'fatty + umami'. third=True also adds a third band
+    when it's tied with the second, to tell apart two classes that would otherwise share a name."""
     top = np.argsort(centroid)[::-1]
     if centroid[top[0]] < 1:
         return "mild / neutral"
     names = [DIMS[top[0]]] + ([DIMS[top[1]]] if centroid[top[1]] >= 1 else [])
+    if third and len(names) == 2 and centroid[top[2]] >= 1 and centroid[top[1]] - centroid[top[2]] < .1:
+        names.append(DIMS[top[2]])  # a third band tied with the second (e.g. fatty 2.16, umami 2.16, creamy 2.12)
     return " + ".join(names)
 
 
@@ -115,7 +124,7 @@ def main(responses=None, k=4):
     print("silhouette by k:", {kk: round(v, 2) for kk, v in scores.items()}, "| using k =", k)
     lab, C = kmeans(X, k)
     # give each class a stable color from its standout "band", so maps from different sources line up
-    band_color = {"umami": 0, "fatty": 0, "salty": 0, "creamy": 1, "crunchy": 2, "sweet": 3, "acidic": 4, "spicy": 4}
+    band_color = {"umami": 0, "fatty": 0, "salty": 0, "creamy": 1, "crunchy": 2, "sweet": 3, "acidic": 4, "spicy": 4, "bitter": 5}
     standout = [DIMS[int(np.argmax(C[c] - np.delete(C, c, axis=0).mean(0)))] for c in range(k)]
     order, used = [], set()
     for c in sorted(range(k), key=lambda c: -np.max(C[c] - np.delete(C, c, axis=0).mean(0))):
@@ -131,6 +140,8 @@ def main(responses=None, k=4):
     C = C[order]
     colors = [PALETTE[sl] for sl in slots]
     names = [name_class(c) for c in C]
+    key = lambda n: frozenset(n.split(" + "))
+    names = [name_class(c, third=[key(m) for m in names].count(key(n)) > 1) for c, n in zip(C, names)]
 
     XY, loadings, expl = pca(X)
     df = df.assign(flavor_class=[names[l] for l in lab], x=XY[:, 0], y=XY[:, 1])
@@ -184,7 +195,7 @@ def main(responses=None, k=4):
     ax.set_xlabel(f"Flavor plane axis 1 ({expl[0]:.0%} of variation)")
     ax.set_ylabel(f"Flavor plane axis 2 ({expl[1]:.0%} of variation)")
     ax.set_title(f"Flavor map of Cheese Shop ingredients — scores from {who}\n"
-                 "Close together = similar flavor. Colors = flavor classes (k-means on all 8 flavors). Compass = which way each flavor pulls.")
+                 "Close together = similar flavor. Colors = flavor classes (k-means on all 9 flavors). Compass = which way each flavor pulls.")
     class_handles = [plt.Line2D([], [], marker="o", ls="", color=colors[j], markersize=10,
                                 label=f"{names[j]} ({(lab == j).sum()})") for j in range(k)]
     cat_handles = [plt.Line2D([], [], marker=mk, ls="", color="#777", markersize=9, label=cat) for cat, mk in MARKERS.items()]
@@ -199,8 +210,8 @@ def main(responses=None, k=4):
     for j in range(k):
         members = X[lab == j]
         col = colors[j]
-        ax.plot(range(8), C[j], marker="o", color=col, lw=2.5, label=f"{names[j]} ({len(members)})")
-    ax.set_xticks(range(8), DIMS)
+        ax.plot(range(len(DIMS)), C[j], marker="o", color=col, lw=2.5, label=f"{names[j]} ({len(members)})")
+    ax.set_xticks(range(len(DIMS)), DIMS)
     ax.set_ylim(0, 3.05)
     ax.set_yticks([0, 1, 2, 3], ["0 none", "1 a little", "2 noticeable", "3 dominant"])
     ax.set_ylabel("Average score")
