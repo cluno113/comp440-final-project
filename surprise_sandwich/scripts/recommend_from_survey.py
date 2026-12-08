@@ -37,7 +37,7 @@ matplotlib.rcParams["svg.fonttype"] = "none"
 import matplotlib.pyplot as plt
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from flavor_map import FORM_DIMS as DIMS, load_profiles  # noqa: E402  (the survey has no bitter, so 8 flavors)
+from flavor_map import DIMS, load_profiles  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 FIG = ROOT / "figures"
