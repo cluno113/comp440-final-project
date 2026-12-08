@@ -8,8 +8,8 @@ Usage:
     ingredient is averaged over everyone who rated it.
     The 8 ingredients added later (6 add-on cheeses, balsamic, red wine vinegar; data/employee_ratings_new_ingredients.csv) were rated by one employee only: their expert
     scores are that one person's ratings, and they have no agreement (std dev) values.
-    Bitter was added after the form too. One employee's 0-3 bitter scores come from data/employee_ratings_bitter.csv
-    (one row per ingredient; a blank means not rated yet and stays blank, never 0). Bitter has no agreement values.
+    Bitter was tried as a 9th flavor and dropped. One employee's 0-3 bitter scores (data/employee_ratings_bitter.csv)
+    are still copied into ingredients_expert.csv as a record, but nothing uses them.
 
 Writes:
     data/ingredients_expert.csv     averaged 0-3 scores per ingredient (same columns as ingredients_claude.csv, plus bitter)

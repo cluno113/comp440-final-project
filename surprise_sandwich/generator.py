@@ -26,9 +26,9 @@ DATA = ROOT / "data"
 OUT = ROOT / "outputs"
 OUT.mkdir(exist_ok=True)
 
-DIMS = ["salty", "sweet", "acidic", "bitter", "spicy", "umami", "fatty", "crunchy", "creamy"]
-# Bitter was added after the employee ingredient form, so only Claude's scores have it until an employee rates it
-# (data/employee_ratings_bitter.csv). Missing scores load as NaN and are left out of comparisons, not counted as 0.
+DIMS = ["salty", "sweet", "acidic", "spicy", "umami", "fatty", "crunchy", "creamy"]
+# Bitter was tried as a 9th flavor and dropped (see the README's Limitations); its scores stay in the data files
+# but aren't used. A missing score loads as NaN and is left out of comparisons, not counted as 0.
 CATEGORIES = ["bread", "protein", "cheese", "condiment", "produce"]
 # The Cheese Shop's "surprise!" menu item: 1 protein and 1 cheese, plus as many condiments and produce as the
 # employee thinks it needs (capped at 10 each only so a runaway answer is rejected).
@@ -91,7 +91,7 @@ def overlap(a, b):
 
 
 def persona_vector(persona):
-    return np.array([persona["prefs"].get(d, 0) for d in DIMS], float)  # personas saved before bitter existed: 0
+    return np.array([persona["prefs"].get(d, 0) for d in DIMS], float)  # a flavor a saved persona lacks: 0
 
 
 # ---------------- prompt building ----------------
