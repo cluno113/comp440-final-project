@@ -54,22 +54,24 @@ Run `python scripts/profiling_analysis.py "path/to/responses.csv" data/employee_
 ## Results: flavor map (ingredient "land cover")
 Run `python scripts/flavor_map.py "path/to/responses.csv" data/employee_ratings_new_ingredients.csv` (employee scores) or `python scripts/flavor_map.py` (Claude's scores).
 
-We borrow the method remote sensing uses to classify land cover. Each ingredient is a "pixel," and its 8 flavor scores are its "spectral bands." K-means groups the ingredients into 4 flavor classes, and PCA flattens the 8 flavors onto a 2D "flavor plane." The shaded background works like a classified land-cover map, and the compass shows which way each flavor pulls.
+We borrow the method remote sensing uses to classify land cover. Each ingredient is a "pixel," and its 9 flavor scores (including bitter) are its "spectral bands." K-means groups the ingredients into 4 flavor classes, and PCA flattens the 8 flavors onto a 2D "flavor plane." The shaded background works like a classified land-cover map, and the compass shows which way each flavor pulls.
 
 | Employee classes | Claude classes |
 |---|---|
-| **umami + fatty (21):** meats, the original cheeses (except chèvre and brie), taleggio, mayo, butter, olive oil, avocado, egg | **umami + fatty (17):** meats, hard cheeses, taleggio, stilton, roquefort, tomato-garlic confit |
-| **creamy + fatty (6):** brillat-savarin, truffle shuffle, cambozola, stilton, roquefort, double-cream brie | **fatty + creamy (13):** soft cheeses (brie, chèvre, mozzarella, the triple-creams, cambozola), mayo, butter, avocado, egg |
-| **crunchy (9):** breads and greens | **crunchy + acidic (16):** breads, greens, mustards, hot sauces, pickles, red wine vinegar |
-| **acidic + sweet (16):** jams, honey, chutney, quince, balsamic, mustards, hot sauces, pickled onion, giardiniera, chèvre, red wine vinegar | **sweet + acidic (6):** jams, honey, chutney, quince, balsamic |
+| **umami + fatty (19):** meats (except bacon), the original cheeses (except chèvre and brie), mayo, butter, olive oil, avocado, egg | **umami + fatty (17):** meats, hard cheeses, taleggio, stilton, roquefort, tomato-garlic confit |
+| **fatty + umami + creamy (8):** the add-on cheeses (brillat-savarin, truffle shuffle, taleggio, stilton, cambozola, roquefort), double-cream brie, bacon | **fatty + creamy (13):** soft cheeses (brie, chèvre, mozzarella, the triple-creams, cambozola), mayo, butter, avocado, egg |
+| **crunchy (11):** breads, greens, giardiniera, house mustard | **crunchy + acidic (16):** breads, greens, mustards, hot sauces, pickles, red wine vinegar |
+| **acidic + sweet (14):** jams, honey, chutney, quince, balsamic, dijon mustard, dijonnaise, hot sauces, tomato-garlic confit, pickled onion, chèvre, red wine vinegar | **sweet + acidic (6):** jams, honey, chutney, quince, balsamic |
 
-Both agree on a crunchy group of breads and greens, and both lump meats with savory cheeses. Employees put the sharp condiments in with the sweet ones, while Claude groups them with the crunchy pickles and greens. The employees' creamy + fatty group is mostly the add-on bries and blues, which only one employee rated (see Limitations). Bacon is an outlier in both because it's the only item that is crunchy, fatty and umami at once.
+Both agree on a crunchy group of breads and greens, and both lump meats with savory cheeses. Employees put most of the sharp condiments in with the sweet ones, while Claude groups them with the crunchy pickles and greens. Bitter changes the employee map the most: taleggio (bitter 2) and bacon (bitter 1) join the bries and blue cheeses in a rich, bitter-leaning group, and giardiniera and house mustard move to the crunchy group. Most of that rich group are add-on cheeses only one employee rated, and all the bitter scores come from one employee (see Limitations). Claude gives few ingredients much bitterness, so its classes are the same as with 8 flavors. Bacon is an outlier on Claude's map because it's the only item that is crunchy, fatty and umami at once.
 
 ![Flavor map, employee scores](figures/4_flavor_map_employees.png)
 ![Flavor map, Claude scores](figures/4_flavor_map_claude.png)
 
 ## Results: surprise sandwiches from the preference survey (no AI)
 Run `python scripts/recommend_from_survey.py "path/to/responses.csv" data/employee_ratings_new_ingredients.csv` (employee scores) or with no argument (Claude's scores). It reads `data/sandwich_preference.csv`.
+
+The survey asked respondents to rate their favorite sandwiches on 8 flavors, not bitter, so these sandwiches are matched on those 8. Bitter doesn't change them.
 
 How it builds each person's sandwich:
 1. **Taste target:**\
@@ -101,7 +103,7 @@ Top picks using the employees' ingredient scores:
 ![Surprise sandwiches from the survey](figures/6_survey_sandwiches_employees.png)
 
 ## Limitations
-- **Bitter was rated by one employee.** Bitter was added after the employee ingredient form and the preference survey. One employee rated all 52 ingredients' bitterness afterwards (`data/employee_ratings_bitter.csv`, made with `scripts/rate_bitter.py`), so the experts' bitter scores are one person's ratings with no rater-agreement values, and the survey respondents' taste targets have no bitter. The analyses in `scripts/` (agreement, flavor maps, survey sandwiches) use the 8 flavors all employees rated, so they're unchanged.
+- **Bitter was rated by one employee.** Bitter was added after the employee ingredient form and the preference survey. One employee rated all 52 ingredients' bitterness afterwards (`data/employee_ratings_bitter.csv`, made with `scripts/rate_bitter.py`), so the experts' bitter scores are one person's ratings with no rater-agreement values, and the survey respondents' taste targets have no bitter. The flavor maps include bitter. The agreement analysis and the survey sandwiches use only the 8 flavors everyone rated: agreement needs more than one rater, and the survey never asked about bitterness.
 - **8 ingredients were rated by one employee.** The add-on cheeses (brillat-savarin and truffle shuffle for "make it fancy"; taleggio, stilton, cambozola and roquefort for "make it stinky") and two condiments (balsamic, red wine vinegar) were added after the other employees had filled out the ingredient form, and there wasn't time for them to rate the new ingredients. Their employee scores are one person's ratings (`data/employee_ratings_new_ingredients.csv`), not an average. They have no rater-agreement values, and the comparison with Claude for these ingredients reflects one person's palate. Anything built from the employee scores, like the employee flavor map and the no-AI survey sandwiches, carries the same caveat for these ingredients.
 
 ## Files
