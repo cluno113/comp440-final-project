@@ -1,0 +1,53 @@
+ingredient,category,bitter
+ciabatta,bread,0
+baguette,bread,0
+turkey,protein,0
+bacon,protein,1
+soppressata,protein,1
+mortadella,protein,0
+sesame tuna salad,protein,0
+roast beef,protein,0
+prosciutto,protein,0
+house smoked ham,protein,1
+chorizo cantimpalo,protein,0
+pecan chicken salad,protein,0
+sous vide egg,protein,0
+manchego,cheese,0
+cheddar,cheese,0
+double-cream brie,cheese,0
+comte,cheese,0
+chevre,cheese,1
+mozzarella,cheese,0
+gruyere,cheese,0
+brillat-savarin,cheese,0
+truffle shuffle,cheese,0
+taleggio,cheese,2
+stilton,cheese,2
+cambozola,cheese,1
+roquefort,cheese,2
+tomato jam,condiment,0
+mayonnaise,condiment,0
+dijonnaise,condiment,0
+house mustard,condiment,1
+fig jam,condiment,0
+cranberry chutney,condiment,0
+quince paste,condiment,0
+harissa,condiment,0
+tomato-garlic confit,condiment,0
+honey,condiment,0
+dijon mustard,condiment,0
+butter,condiment,0
+olive oil,condiment,0
+sriracha,condiment,0
+balsamic,condiment,0
+red wine vinegar,condiment,1
+avocado,produce,0
+pickled onion,produce,0
+romaine,produce,0
+giardiniera,produce,0
+jalapeno,produce,0
+pickled carrot,produce,0
+cucumber,produce,0
+cilantro,produce,1
+greens,produce,0
+arugula,produce,3

@@ -26,7 +26,9 @@ DATA = ROOT / "data"
 OUT = ROOT / "outputs"
 OUT.mkdir(exist_ok=True)
 
-DIMS = ["salty", "sweet", "acidic", "spicy", "umami", "fatty", "crunchy", "creamy"]
+DIMS = ["salty", "sweet", "acidic", "bitter", "spicy", "umami", "fatty", "crunchy", "creamy"]
+# Bitter was added after the employee ingredient form, so only Claude's scores have it until an employee rates it
+# (data/employee_ratings_bitter.csv). Missing scores load as NaN and are left out of comparisons, not counted as 0.
 CATEGORIES = ["bread", "protein", "cheese", "condiment", "produce"]
 # The Cheese Shop's "surprise!" menu item: 1 protein and 1 cheese, plus as many condiments and produce as the
 # employee thinks it needs (capped at 10 each only so a runaway answer is rejected).
@@ -40,6 +42,9 @@ def load_ingredients(kind="claude"):
         return None
     df = pd.read_csv(path)
     df["ingredient"] = df["ingredient"].str.strip().str.lower()
+    for d in DIMS:
+        if d not in df.columns:
+            df[d] = np.nan
     return df.set_index("ingredient")
 
 
@@ -64,7 +69,7 @@ def load_descriptions():
 
 # ---------------- profiles & similarity ----------------
 def profile(items, ing):
-    """Sandwich flavor profile = max of each dimension across its ingredients."""
+    """Sandwich flavor profile = max of each dimension across its ingredients (NaN where none has a score)."""
     known = [i for i in items if i in ing.index]
     if not known:
         return np.zeros(len(DIMS))
@@ -72,7 +77,10 @@ def profile(items, ing):
 
 
 def cosine(a, b):
+    """Cosine similarity over the flavors both vectors have scores for."""
     a, b = np.asarray(a, float), np.asarray(b, float)
+    ok = np.isfinite(a) & np.isfinite(b)
+    a, b = a[ok], b[ok]
     denom = np.linalg.norm(a) * np.linalg.norm(b)
     return float(a @ b / denom) if denom else 0.0
 
@@ -83,12 +91,12 @@ def overlap(a, b):
 
 
 def persona_vector(persona):
-    return np.array([persona["prefs"][d] for d in DIMS], float)
+    return np.array([persona["prefs"].get(d, 0) for d in DIMS], float)  # personas saved before bitter existed: 0
 
 
 # ---------------- prompt building ----------------
 def describe_persona(p):
-    likes = ", ".join(f"{d} {p['prefs'][d]}/3" for d in DIMS)
+    likes = ", ".join(f"{d} {p['prefs'][d]}/3" if d in p["prefs"] else f"{d} not given" for d in DIMS)
     return (
         f"Name: {p['name']}\n"
         f"How much they like each quality (0-3): {likes}\n"
@@ -222,7 +230,7 @@ def disagreements(items, claude_ing, expert_ing, threshold=1):
         if i in claude_ing.index and i in expert_ing.index:
             for d in DIMS:
                 c, e = claude_ing.loc[i, d], expert_ing.loc[i, d]
-                if abs(c - e) >= threshold:
+                if pd.notna(c) and pd.notna(e) and abs(c - e) >= threshold:
                     out.append(f"**{i}**: Claude says {d} = {c:g}; experts say {e:.1f}")
     return out
 

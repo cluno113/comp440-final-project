@@ -10,7 +10,7 @@ How well can domain expertise in food pairing be captured? We compare expert, cr
 
 ## What the app does
 - **Surprise me:**\
-  Build your flavor persona the same way as the web prototype: **Build** your favorite sandwich from the Cheese Shop line (only the bread is required), **Rate** each ingredient 0–10 on the 8 flavors and see how your ratings compare with Claude's, then **Shape** the flavor you want on a radar chart. That shape becomes your taste profile. Then you get two sandwiches. One comes from Claude (the agent). The other is the staff-designed menu sandwich that best matches your taste profile, computed from expert ratings with no AI involved. Rate both blind, then see the reveal: explanations, agreement scores, a radar chart, the experts' own words, and where Claude disagrees with the experts.
+  Build your flavor persona the same way as the web prototype: **Build** your favorite sandwich from the Cheese Shop line (only the bread is required), **Rate** each ingredient 0–10 on the 9 flavors and see how your ratings compare with Claude's, then **Shape** the flavor you want on a radar chart. That shape becomes your taste profile. Then you get two sandwiches. One comes from Claude (the agent). The other is the staff-designed menu sandwich that best matches your taste profile, computed from expert ratings with no AI involved. Rate both blind, then see the reveal: explanations, agreement scores, a radar chart, the experts' own words, and where Claude disagrees with the experts.
   - Claude builds a surprise sandwich from the Cheese Shop ingredient list: exactly 1 bread, 1 protein (a non-meat protein for vegetarians) and 1 cheese, plus any number of condiments and produce. If it breaks a rule, the app sends the errors back and asks once more.
 - **Log a real surprise sandwich:**\
   Order a real "surprise!" at the shop, log what the employee made, and compare it with what Claude would have made from the same information.
@@ -36,6 +36,7 @@ To open the app on your phone during the presentation: run `streamlit run app.py
 1. Download the Google Form responses as a CSV.
 2. Run `python scripts/process_expert_form.py "path/to/responses.csv" data/employee_ratings_new_ingredients.csv`.
    The second file holds the ratings for the 8 ingredients added later: the 6 add-on cheeses, balsamic and red wine vinegar (see Limitations).
+   Bitter scores come from `data/employee_ratings_bitter.csv`, which the script reads automatically. The easiest way to fill it in is `.venv/bin/python scripts/rate_bitter.py`, which asks for each ingredient's bitterness (0–3) one at a time and rebuilds the expert file at the end.
 3. Restart the app. The expert side now uses the employees' real scores and descriptive words.
 
 ## Results: profiling (Claude vs. employee flavor scores)
@@ -100,6 +101,7 @@ Top picks using the employees' ingredient scores:
 ![Surprise sandwiches from the survey](figures/6_survey_sandwiches_employees.png)
 
 ## Limitations
+- **Bitter was rated by one employee.** Bitter was added after the employee ingredient form and the preference survey. One employee rated all 52 ingredients' bitterness afterwards (`data/employee_ratings_bitter.csv`, made with `scripts/rate_bitter.py`), so the experts' bitter scores are one person's ratings with no rater-agreement values, and the survey respondents' taste targets have no bitter. The analyses in `scripts/` (agreement, flavor maps, survey sandwiches) use the 8 flavors all employees rated, so they're unchanged.
 - **8 ingredients were rated by one employee.** The add-on cheeses (brillat-savarin and truffle shuffle for "make it fancy"; taleggio, stilton, cambozola and roquefort for "make it stinky") and two condiments (balsamic, red wine vinegar) were added after the other employees had filled out the ingredient form, and there wasn't time for them to rate the new ingredients. Their employee scores are one person's ratings (`data/employee_ratings_new_ingredients.csv`), not an average. They have no rater-agreement values, and the comparison with Claude for these ingredients reflects one person's palate. Anything built from the employee scores, like the employee flavor map and the no-AI survey sandwiches, carries the same caveat for these ingredients.
 
 ## Files

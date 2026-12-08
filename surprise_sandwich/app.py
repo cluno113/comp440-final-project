@@ -4,6 +4,7 @@ import random
 import re
 from datetime import date
 
+import pandas as pd
 import plotly.graph_objects as go  # type: ignore[reportMissingImports]
 import streamlit as st  # type: ignore[reportMissingImports]
 
@@ -207,8 +208,8 @@ def radar(series, rmax=3, key=None):
     fig = go.Figure()
     labels = [d.capitalize() for d in g.DIMS]
     for name, vals, color in series:
-        v = list(vals)
-        fig.add_trace(go.Scatterpolar(r=v + v[:1], theta=labels + labels[:1], name=name,
+        v = [None if pd.isna(x) else x for x in vals]   # no score (e.g. experts haven't rated bitter): skip that point
+        fig.add_trace(go.Scatterpolar(r=v + v[:1], theta=labels + labels[:1], name=name, connectgaps=True,
                                       line=dict(color=color, width=3), fill="toself", opacity=0.55))
     grid = dict(gridcolor=TILE_2, linecolor=INK, tickfont=dict(color=MUTED))
     fig.update_layout(polar=dict(bgcolor=PANEL_2, radialaxis=dict(range=[0, rmax], tickvals=list(range(0, rmax + 1, 1 if rmax <= 3 else 2)), **grid),
@@ -230,7 +231,8 @@ PICK_CATS = [("bread", "Bread", "pick 1", "single"), ("protein", "Protein", "opt
              ("cheese", "Cheese", "optional: pick none or 1", "single"),
              ("condiment", "Condiments", "optional: pick as many as you like", "multi"),
              ("produce", "Produce", "optional: pick as many as you like", "multi")]
-HINTS = {"acidic": "tangy, sour", "spicy": "heat, bite", "umami": "savory, meaty", "fatty": "rich"}
+HINTS = {"acidic": "tangy, sour", "bitter": "sharp, like arugula or blue cheese", "spicy": "heat, bite",
+         "umami": "savory, meaty", "fatty": "rich"}
 
 
 def tracker(stage):
