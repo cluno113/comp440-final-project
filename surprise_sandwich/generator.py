@@ -90,6 +90,19 @@ def overlap(a, b):
     return len(a & b) / len(a | b) if a | b else 0.0
 
 
+def with_ratings(ing, ratings):
+    """Copy of ing where every ingredient you rated uses your scores instead (the prototype's rule). Your ratings
+    are 0-10, so they're scaled to the data's 0-3 (x 3/10)."""
+    out = ing.copy()
+    out[DIMS] = out[DIMS].astype(float)
+    for name, r in (ratings or {}).items():
+        if name in out.index:
+            for d in DIMS:
+                if r.get(d) is not None:
+                    out.loc[name, d] = r[d] * 3 / 10
+    return out
+
+
 def persona_vector(persona):
     return np.array([persona["prefs"].get(d, 0) for d in DIMS], float)  # a flavor a saved persona lacks: 0
 
@@ -101,11 +114,21 @@ def describe_persona(p):
         f"Name: {p['name']}\n"
         f"How much they like each quality (0-3): {likes}\n"
         f"Favorite sandwich: {p.get('favorite') or 'not given'}\n"
+        f"{rated_text(p.get('ingredient_ratings'))}"
         f"Loves: {p.get('loves') or 'not given'}\n"
         f"Hates: {p.get('hates') or 'nothing listed'}\n"
         f"Dietary restrictions: {p.get('diet') or 'none'}\n"
         f"Adventurousness: {p['adventure']}/5"
     )
+
+
+def rated_text(ratings):
+    """The customer's own 0-10 ratings, for the prompt (the prototype sends these too)."""
+    if not ratings:
+        return ""
+    lines = "\n".join(f"- {n}: " + ", ".join(f"{d} {r[d]}" for d in DIMS if r.get(d) is not None)
+                      for n, r in ratings.items())
+    return f"Their own ratings of ingredients they've tasted (0-10; use these over the scores below):\n{lines}\n"
 
 
 def ingredient_table(ing):

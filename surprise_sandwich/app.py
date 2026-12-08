@@ -268,6 +268,12 @@ def compare_bars(name, mine):
                 f"<span class='cl'>Claude</span></div>{''.join(rows)}<p>{note}</p></div>", unsafe_allow_html=True)
 
 
+def my_tables(p):
+    """Claude's and the experts' score tables with your own ratings swapped in for every ingredient you rated."""
+    r = p.get("ingredient_ratings", {})
+    return g.with_ratings(claude_ing, r), g.with_ratings(expert_view, r)
+
+
 def reset_round(ss):
     for k in [k for k in ss.keys() if k.startswith(("pick_", "r_", "shape_", "about_"))] + [
             "stage", "persona", "agent", "expert", "metrics", "agent_is_a", "rate_a", "rate_b",
@@ -393,7 +399,7 @@ with tab1:
                 favorite=f"{order[0]} with " + (", ".join(order[1:]) or "nothing else"),
                 loves=", ".join(order), hates=about["hates"], diet=about["diet"],
                 adventure=about["adventure"], target_0_10=target,
-                ingredient_ratings={n: ss.ing_ratings[n] for n in order})
+                ingredient_ratings=dict(ss.ing_ratings))   # every rating so far, like the prototype
             hop = st.empty()
             hop.markdown("<div class='thinking'><div class='hop'>" + "".join(sprites.icon(n, 36) for n in order[:3])
                          + "</div><span>Claude is building your surprise sandwich…</span></div>", unsafe_allow_html=True)
@@ -404,7 +410,7 @@ with tab1:
                 st.error(f"Couldn't reach Claude: {e}")
                 st.stop()
             hop.empty()
-            expert = g.expert_pick(persona, menu, expert_view)
+            expert = g.expert_pick(persona, menu, my_tables(persona)[1])
             ss.persona, ss.agent, ss.expert = persona, agent, expert
             ss.agent_is_a = random.random() < 0.5
             g.save_persona(persona)
@@ -434,8 +440,9 @@ with tab1:
                 ra, rb = STARS.index(rate_a) + 1, STARS.index(rate_b) + 1
                 agent_rating, expert_rating = (ra, rb) if ss.agent_is_a else (rb, ra)
                 preferred = "agent" if (prefer == "A") == ss.agent_is_a else "expert"
-                a_prof = g.profile([ss.agent["bread"]] + ss.agent["ingredients"], claude_ing)
-                e_prof = g.profile(ss.expert["items"], expert_view)
+                my_claude, my_expert = my_tables(ss.persona)
+                a_prof = g.profile([ss.agent["bread"]] + ss.agent["ingredients"], my_claude)
+                e_prof = g.profile(ss.expert["items"], my_expert)
                 ss.metrics = dict(overlap=g.overlap(ss.agent["ingredients"], ss.expert["items"]),
                                   similarity=g.cosine(a_prof, e_prof),
                                   agent_rating=agent_rating, expert_rating=expert_rating,
@@ -478,9 +485,11 @@ with tab1:
         k1.metric("Ingredient overlap", f"{m['overlap']:.0%}")
         k2.metric("Flavor-profile similarity", f"{m['similarity']:.0%}")
 
+        my_claude, my_expert = my_tables(p)
         radar([("You", g.persona_vector(p), MUTED),
-               ("Claude", g.profile([agent["bread"]] + agent["ingredients"], claude_ing), CLAUDE),
-               ("Experts", g.profile(expert["items"], expert_view), MUSTARD)])
+               ("Claude", g.profile([agent["bread"]] + agent["ingredients"], my_claude), CLAUDE),
+               ("Experts", g.profile(expert["items"], my_expert), MUSTARD)])
+        st.caption("Ingredients you rated use your own scores here; the rest use Claude's or the experts' scores.")
 
         st.markdown("#### How the experts describe these ingredients")
         if descriptions:
