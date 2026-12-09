@@ -41,7 +41,9 @@ The analysis scripts in `scripts/` also need matplotlib (`pip install matplotlib
 1. On GitHub, go to Settings → Developer settings → Fine-grained tokens and generate a new token. Under Repository access, choose only this repo. Under Permissions, set Contents to Read and write.
 2. Add `GITHUB_TOKEN = "github_pat_..."` to the app's Secrets on share.streamlit.io, or `GITHUB_TOKEN=...` to your local `.env`.
 
-Without a token, the gallery still shows posts, but the "Add it to the public Gallery tab" box is greyed out. To take a post down, delete its files in `entries/` and `photos/` on the `gallery-data` branch.
+Without a token, the gallery still shows posts, but the "Add it to the public Gallery tab" box is greyed out.
+
+**Deleting posts:** add `GALLERY_ADMIN_PASSWORD = "..."` to the Secrets too. Then open **Moderator** at the bottom of the Gallery tab and sign in with that password, and each post gets a Delete button. Deleting takes a post off the `gallery-data` branch, but it stays in that branch's git history. You can also delete a post's files in `entries/` and `photos/` on GitHub.
 
 To open the app on your phone during the presentation: run `streamlit run app.py --server.address 0.0.0.0` and open the "Network URL" it prints (your phone must be on the same Wi-Fi).
 

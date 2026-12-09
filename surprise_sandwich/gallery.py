@@ -3,9 +3,11 @@
 Each post is one commit of `entries/<id>.json`, plus `photos/<id>.jpg` if it has a photo. The branch is separate
 from `main` so a post doesn't redeploy the app. Reading needs no token (the repo is public). Posting needs a
 GitHub token with write access to the repo's contents: GITHUB_TOKEN in Streamlit Secrets or in `.env`.
-To take a post down, delete its files on the `gallery-data` branch.
+To take a post down, use the Delete button the app shows a moderator (GALLERY_ADMIN_PASSWORD in Secrets),
+or delete its files on the `gallery-data` branch.
 """
 import base64
+import hmac
 import io
 import json
 import os
@@ -25,15 +27,29 @@ BAD_TOKEN = ("GitHub rejected GITHUB_TOKEN (401 Bad credentials). Paste the toke
              "with no spaces or line breaks, or generate a new one if it expired.")
 
 
-def _token():
-    token = os.getenv("GITHUB_TOKEN")
-    if not token:
+def _secret(name):
+    """From the environment (.env) or Streamlit Secrets, trimmed; None if unset."""
+    value = os.getenv(name)
+    if not value:
         try:
             import streamlit as st
-            token = st.secrets.get("GITHUB_TOKEN")
+            value = st.secrets.get(name)
         except Exception:
-            token = None
-    return (token or "").strip() or None
+            value = None
+    return (str(value) if value else "").strip() or None
+
+
+def _token():
+    return _secret("GITHUB_TOKEN")
+
+
+def moderation_ready():
+    return bool(_secret("GALLERY_ADMIN_PASSWORD")) and can_post()
+
+
+def is_moderator(password):
+    expected = _secret("GALLERY_ADMIN_PASSWORD")
+    return bool(expected and password) and hmac.compare_digest(password.encode(), expected.encode())
 
 
 def _headers(auth=True):
@@ -80,6 +96,28 @@ def post(entry, photo_jpeg=None):
     _put(f"entries/{entry_id}.json", json.dumps(entry, indent=2, ensure_ascii=False).encode(),
          f"Gallery entry {entry_id}")
     return entry_id
+
+
+def _delete_file(path, message):
+    r = requests.get(f"{API}/{path}", params={"ref": BRANCH}, headers=_headers(), timeout=30)
+    if r.status_code == 404:   # already gone
+        return
+    if r.status_code == 401:
+        raise RuntimeError(BAD_TOKEN)
+    r.raise_for_status()
+    r = requests.delete(f"{API}/{path}", headers=_headers(), timeout=30,
+                        json={"message": message, "branch": BRANCH, "sha": r.json()["sha"]})
+    if r.status_code == 401:
+        raise RuntimeError(BAD_TOKEN)
+    r.raise_for_status()
+
+
+def delete(entry):
+    """Remove one post: its entry first (so it leaves the gallery even if the photo step fails), then its photo.
+    Git history keeps the files; this only takes them off the branch."""
+    _delete_file(f"entries/{entry['id']}.json", f"Delete gallery entry {entry['id']}")
+    if entry.get("photo"):
+        _delete_file(entry["photo"], f"Delete gallery photo {entry['id']}")
 
 
 def load():
