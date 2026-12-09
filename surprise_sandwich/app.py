@@ -655,6 +655,7 @@ with tab4:
     if posts == []:
         st.info("No sandwiches yet. Log one in the 'Log a real surprise sandwich' tab and tick "
                 "'Add it to the public Gallery tab'.")
+    moderator = st.session_state.get("gallery_moderator", False)
     for p in posts or []:
         esc = lambda k: html.escape(str(p.get(k) or ""))
         known = [i for i in p.get("ingredients", []) if i in claude_ing.index]
@@ -682,6 +683,34 @@ with tab4:
                 k1, k2 = st.columns(2)
                 k1.metric("Ingredient overlap", f"{p.get('ingredient_overlap', 0):.0%}")
                 k2.metric("Flavor-profile similarity", f"{p.get('profile_similarity', 0):.0%}")
+        if moderator:
+            with st.popover("🗑 Delete this post"):
+                st.markdown("Remove this post and its photo from the gallery?")
+                if st.button("Yes, delete it", key=f"delete_{p['id']}", type="primary"):
+                    try:
+                        gallery.delete(p)
+                        load_gallery.clear()
+                        st.rerun()
+                    except Exception as e:
+                        st.error(f"Couldn't delete it: {e}")
+
+    st.divider()
+    with st.expander("Moderator"):
+        if not gallery.moderation_ready():
+            st.caption("Deleting posts needs GALLERY_ADMIN_PASSWORD and GITHUB_TOKEN in the app's Secrets.")
+        elif moderator:
+            st.caption("Signed in: each post has a Delete button.")
+            if st.button("Sign out"):
+                st.session_state.gallery_moderator = False
+                st.rerun()
+        else:
+            pw = st.text_input("Password", type="password", key="moderator_pw")
+            if st.button("Sign in"):
+                if gallery.is_moderator(pw):
+                    st.session_state.gallery_moderator = True
+                    st.rerun()
+                else:
+                    st.error("Wrong password.")
 
 # ===== TAB 3: About (the project README, so visitors see the research behind the app) =====
 with tab3:
