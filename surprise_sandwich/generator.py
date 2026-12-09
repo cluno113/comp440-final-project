@@ -28,7 +28,7 @@ if not os.getenv("ANTHROPIC_API_KEY"):
 
 # ---------------- config ----------------
 MODEL = "claude-sonnet-5-5"
-TEMPERATURE = 1.0
+TEMPERATURE = 1.0  # the API default; logged with each result, not sent (current SDKs and models reject it)
 PROMPT_VERSION = "surprise_v3"
 
 ROOT = Path(__file__).parent
@@ -164,7 +164,7 @@ def call_claude(prompt, max_tokens=800):
         import anthropic
         client = anthropic.Anthropic()
         msg = client.messages.create(
-            model=MODEL, max_tokens=max_tokens, temperature=TEMPERATURE,
+            model=MODEL, max_tokens=max_tokens,
             messages=[{"role": "user", "content": prompt}],
         )
         return "".join(b.text for b in msg.content if b.type == "text")
