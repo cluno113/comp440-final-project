@@ -4,3 +4,6 @@ pandas
 numpy
 plotly
 python-dotenv
+requests
+Pillow
+pillow-heif

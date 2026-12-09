@@ -1,4 +1,5 @@
 """Surprise Sandwich: Claude vs. Cheese Shop experts.  Run with:  streamlit run app.py"""
+import html
 import json
 import random
 import re
@@ -8,6 +9,7 @@ import pandas as pd
 import plotly.graph_objects as go  # type: ignore[reportMissingImports]
 import streamlit as st  # type: ignore[reportMissingImports]
 
+import gallery
 import generator as g
 import sprites
 
@@ -169,6 +171,11 @@ STARS = ["⭐", "⭐⭐", "⭐⭐⭐", "⭐⭐⭐⭐", "⭐⭐⭐⭐⭐"]
 
 
 # ---------------- helpers ----------------
+@st.cache_data(ttl=60, show_spinner=False)
+def load_gallery():
+    return gallery.load()
+
+
 def persona_inputs(prefix, defaults=None):
     d = defaults or {}
     name = st.text_input("Your name", value=d.get("name", ""), key=f"{prefix}name")
@@ -282,7 +289,7 @@ def reset_round(ss):
 
 
 # ---------------- tabs ----------------
-tab3, tab1, tab2 = st.tabs(["About", "Surprise me", "Log a real surprise sandwich"])  # About first, open on load
+tab3, tab1, tab2, tab4 = st.tabs(["About", "Surprise me", "Log a real surprise sandwich", "Gallery"])  # About first, open on load
 
 # ===== TAB 1: blind agent vs expert =====
 with tab1:
@@ -540,6 +547,12 @@ with tab2:
         rating = st.radio("Your rating", STARS, index=None, horizontal=True)
         notes = st.text_area("Tasting notes")
         employee_said = st.text_area("Did the employee say anything about why they made it? (optional)")
+        share = st.checkbox("Add it to the public Gallery tab", disabled=not gallery.can_post(),
+                            help="Posts the photo, ingredients, rating, notes and what you told the employee. "
+                                 "Your persona and flavor ratings stay private." if gallery.can_post()
+                                 else "The gallery isn't set up here: it needs a GITHUB_TOKEN.")
+        shown_as = st.text_input("Name to show in the gallery (optional; blank shows Anonymous)")
+        st.caption("The gallery is public, and its posts are saved in this project's public GitHub repo.")
         submit = st.form_submit_button("Log it & see what Claude would make")
 
     if submit:
@@ -585,6 +598,26 @@ with tab2:
                 "claude_sandwich": json.dumps(claude_s), "claude_explains_expert": why,
                 "ingredient_overlap": round(r["overlap"], 3), "profile_similarity": round(r["similarity"], 3),
             })
+            if share:
+                try:
+                    jpeg = gallery.prepare_photo(photo.getvalue()) if photo else None
+                except Exception:
+                    jpeg = None
+                    st.warning("Couldn't read the photo, so the gallery post has no picture.")
+                try:
+                    with st.spinner("Adding it to the gallery…"):
+                        gallery.post({
+                            "shown_as": shown_as.strip(), "date": str(visit), "told_employee": told,
+                            "told_text": told_text if not told.startswith("Nothing") else "",
+                            "bread": bread, "ingredients": picked, "other_ingredients": other,
+                            "rating": r["rating"], "notes": notes, "employee_said": employee_said,
+                            "claude_sandwich": {k: claude_s.get(k) for k in ("name", "bread", "ingredients", "explanation")},
+                            "ingredient_overlap": round(r["overlap"], 3), "profile_similarity": round(r["similarity"], 3),
+                        }, jpeg)
+                    load_gallery.clear()
+                    st.success("Added to the Gallery tab.")
+                except Exception as e:
+                    st.warning(f"Logged, but couldn't add it to the gallery: {e}")
 
     if "t2" in st.session_state:
         r = st.session_state.t2
@@ -609,6 +642,46 @@ with tab2:
                ("Claude", g.profile([r["claude"]["bread"]] + r["claude"]["ingredients"], claude_ing), CLAUDE)])
         st.markdown("#### Claude explains the employee's choice")
         st.markdown(f"<div class='card'>{r['why']}</div>", unsafe_allow_html=True)
+
+# ===== TAB 4: gallery of real surprise sandwiches people chose to share =====
+with tab4:
+    st.subheader("Gallery")
+    st.caption("Real Cheese Shop surprise sandwiches that visitors logged and chose to share, newest first.")
+    try:
+        posts = load_gallery()
+    except Exception as e:
+        posts = None
+        st.error(f"Couldn't load the gallery: {e}")
+    if posts == []:
+        st.info("No sandwiches yet. Log one in the 'Log a real surprise sandwich' tab and tick "
+                "'Add it to the public Gallery tab'.")
+    for p in posts or []:
+        esc = lambda k: html.escape(str(p.get(k) or ""))
+        known = [i for i in p.get("ingredients", []) if i in claude_ing.index]
+        extras = ", ".join(i for i in p.get("ingredients", []) if i not in claude_ing.index)
+        extras = ", ".join(x for x in (extras, p.get("other_ingredients") or "") if x)
+        body = "".join(f"<br>{line}" for line in [
+            f"<b>Also:</b> {html.escape(extras)}" if extras else "",
+            f"<b>Notes:</b> {esc('notes')}" if p.get("notes") else "",
+            f"<b>Employee said:</b> {esc('employee_said')}" if p.get("employee_said") else "",
+            f"<b>Told the employee:</b> {esc('told_text')}" if p.get("told_text") else "",
+        ] if line)
+        rating = int(p.get("rating") or 0)
+        st.divider()
+        if p.get("photo_url"):
+            st.image(p["photo_url"], width="stretch")
+        sandwich_card(html.escape(p.get("shown_as") or "Anonymous") + "'s surprise",
+                      html.escape(str(p.get("bread", ""))), known, claude_ing,
+                      subtitle=f"{esc('date')} · {'⭐' * rating}", body=body.removeprefix("<br>"))
+        cs = p.get("claude_sandwich") or {}
+        if cs.get("ingredients"):
+            with st.expander("What Claude would have made"):
+                sandwich_card(html.escape(cs.get("name") or "Claude's sandwich"), html.escape(str(cs.get("bread", ""))),
+                              [i for i in cs["ingredients"] if i in claude_ing.index], claude_ing,
+                              body=html.escape(cs.get("explanation") or ""))
+                k1, k2 = st.columns(2)
+                k1.metric("Ingredient overlap", f"{p.get('ingredient_overlap', 0):.0%}")
+                k2.metric("Flavor-profile similarity", f"{p.get('profile_similarity', 0):.0%}")
 
 # ===== TAB 3: About (the project README, so visitors see the research behind the app) =====
 with tab3:
