@@ -656,43 +656,55 @@ with tab4:
         st.info("No sandwiches yet. Log one in the 'Log a real surprise sandwich' tab and tick "
                 "'Add it to the public Gallery tab'.")
     moderator = st.session_state.get("gallery_moderator", False)
-    for p in posts or []:
-        esc = lambda k: html.escape(str(p.get(k) or ""))
-        known = [i for i in p.get("ingredients", []) if i in claude_ing.index]
-        extras = ", ".join(i for i in p.get("ingredients", []) if i not in claude_ing.index)
-        extras = ", ".join(x for x in (extras, p.get("other_ingredients") or "") if x)
-        body = "".join(f"<br>{line}" for line in [
-            f"<b>Also:</b> {html.escape(extras)}" if extras else "",
-            f"<b>Notes:</b> {esc('notes')}" if p.get("notes") else "",
-            f"<b>Employee said:</b> {esc('employee_said')}" if p.get("employee_said") else "",
-            f"<b>Told the employee:</b> {esc('told_text')}" if p.get("told_text") else "",
-        ] if line)
-        rating = int(p.get("rating") or 0)
-        st.divider()
-        if p.get("photo_url"):
-            st.image(p["photo_url"], width="stretch")
-        sandwich_card(html.escape(p.get("shown_as") or "Anonymous") + "'s surprise",
-                      html.escape(str(p.get("bread", ""))), known, claude_ing,
-                      subtitle=f"{esc('date')} · {'⭐' * rating}", body=body.removeprefix("<br>"))
-        cs = p.get("claude_sandwich") or {}
-        if cs.get("ingredients"):
-            with st.expander("What Claude would have made"):
-                sandwich_card(html.escape(cs.get("name") or "Claude's sandwich"), html.escape(str(cs.get("bread", ""))),
-                              [i for i in cs["ingredients"] if i in claude_ing.index], claude_ing,
-                              body=html.escape(cs.get("explanation") or ""))
-                k1, k2 = st.columns(2)
-                k1.metric("Ingredient overlap", f"{p.get('ingredient_overlap', 0):.0%}")
-                k2.metric("Flavor-profile similarity", f"{p.get('profile_similarity', 0):.0%}")
-        if moderator:
-            with st.popover("🗑 Delete this post"):
-                st.markdown("Remove this post and its photo from the gallery?")
-                if st.button("Yes, delete it", key=f"delete_{p['id']}", type="primary"):
-                    try:
-                        gallery.delete(p)
-                        load_gallery.clear()
-                        st.rerun()
-                    except Exception as e:
-                        st.error(f"Couldn't delete it: {e}")
+    st.markdown("""<style>
+.gtile { background: var(--panel); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 8px; margin: 0 4px 10px 0; }
+.gpic { aspect-ratio: 1; overflow: hidden; border: 2px solid var(--ink); background: var(--panel-2);
+  display: flex; align-items: center; justify-content: center; }
+.gpic img.photo { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gname { font-family: var(--display); font-size: 20px; letter-spacing: 0.03em; line-height: 1.1; margin-top: 6px; }
+.gmeta, .gings { font-size: 17px; line-height: 1.2; }
+.gmeta { color: var(--muted); }
+</style>""", unsafe_allow_html=True)
+    COLS = 3
+    for row in range(0, len(posts or []), COLS):
+        for col, p in zip(st.columns(COLS), posts[row:row + COLS]):
+            with col:
+                esc = lambda k: html.escape(str(p.get(k) or ""))
+                items = list(p.get("ingredients", []))
+                known = [i for i in items if i in claude_ing.index]
+                if p.get("photo_url"):
+                    pic = f"<img class='photo' src='{html.escape(p['photo_url'], quote=True)}' alt='Sandwich photo'>"
+                else:   # no photo: draw it like the rest of the app
+                    pic = sprites.sandwich(p.get("bread") if p.get("bread") in claude_ing.index else "ciabatta", known, 120)
+                rating = int(p.get("rating") or 0)
+                st.markdown(
+                    f"<div class='gtile'><div class='gpic'>{pic}</div>"
+                    f"<div class='gname'>{html.escape(p.get('shown_as') or 'Anonymous')}</div>"
+                    f"<div class='gmeta'>{esc('date')} · {'⭐' * rating}</div>"
+                    f"<div class='gings'>{html.escape(', '.join([str(p.get('bread') or '')] + items))}</div></div>",
+                    unsafe_allow_html=True)
+                with st.expander("Details"):
+                    for label, key in [("Also", "other_ingredients"), ("Notes", "notes"),
+                                       ("Employee said", "employee_said"), ("Told the employee", "told_text")]:
+                        if p.get(key):
+                            st.markdown(f"**{label}:** {esc(key)}", unsafe_allow_html=True)
+                    cs = p.get("claude_sandwich") or {}
+                    if cs.get("ingredients"):
+                        st.markdown(f"**Claude would have made:** {html.escape(cs.get('name') or '')}<br>"
+                                    f"{html.escape(', '.join([str(cs.get('bread') or '')] + list(cs['ingredients'])))}",
+                                    unsafe_allow_html=True)
+                        st.caption(f"Ingredient overlap {p.get('ingredient_overlap', 0):.0%} · "
+                                   f"flavor-profile similarity {p.get('profile_similarity', 0):.0%}")
+                if moderator:
+                    with st.popover("🗑 Delete"):
+                        st.markdown("Remove this post and its photo from the gallery?")
+                        if st.button("Yes, delete it", key=f"delete_{p['id']}", type="primary"):
+                            try:
+                                gallery.delete(p)
+                                load_gallery.clear()
+                                st.rerun()
+                            except Exception as e:
+                                st.error(f"Couldn't delete it: {e}")
 
     st.divider()
     with st.expander("Moderator"):
