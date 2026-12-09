@@ -2,18 +2,29 @@
 
 COMP 440 (Collective Intelligence) final project, Macalester College. Claire, Dino, Shaylee.
 
-**Research question:** How well can domain expertise in food pairing be captured? We compare expert, crowd-aggregated, and LLM-generated sandwich recommendations for the Cheese Shop (Saint Paul, MN).
+**▶️ Try the app:** https://comp440-final-project-3nbeig8isdj5p6wykxgccn.streamlit.app/
 
-**What we're recreating: the surprise sandwich.** "Surprise!" is an item on the Cheese Shop menu. The customer doesn't choose anything. The employee on the line builds it with 1 bread, 1 protein and 1 cheese, plus as many condiments and produce as they think it needs. Every sandwich this project generates, from Claude or from the no-AI method, follows that same rule so it could be ordered as a real surprise.
+**Research question:**\
+How well can domain expertise in food pairing be captured? We compare expert, crowd-aggregated, and LLM-generated sandwich recommendations for the Cheese Shop (Saint Paul, MN).
+
+**What we're recreating: the surprise sandwich.**\
+"Surprise!" is an item on the Cheese Shop menu. The customer doesn't choose anything. The employee on the line builds it with 1 bread, 1 protein and 1 cheese, plus as many condiments and produce as they think it needs. Every sandwich this project generates, from Claude or from the no-AI method, follows that same rule so it could be ordered as a real surprise.
 
 ## What the app does
-- **🤖 vs 🧀 Surprise me:** build a persona, then get two sandwiches. One comes from Claude (the agent). The other is the staff-designed menu sandwich that best matches your taste profile, computed from expert ratings with no AI involved. Rate both blind, then see the reveal: explanations, agreement scores, a radar chart, the experts' own words, and where Claude disagrees with the experts.
+- **Surprise me:**\
+  Build your flavor persona the same way as the web prototype: **Build** your favorite sandwich from the Cheese Shop line (only the bread is required), **Rate** each ingredient 0–10 on the 8 flavors and see how your ratings compare with Claude's, then **Shape** the flavor you want on a radar chart. That shape becomes your taste profile. As in the prototype, your own ratings replace the stored scores for every ingredient you rated: Claude sees them in its prompt, and the menu match, radar chart and similarity score use them instead of Claude's or the experts' scores. Then you get two sandwiches. One comes from Claude (the agent). The other is the staff-designed menu sandwich that best matches your taste profile, computed from expert ratings with no AI involved. Rate both blind, then see the reveal: explanations, agreement scores, a radar chart, the experts' own words, and where Claude disagrees with the experts.
   - Claude builds a surprise sandwich from the Cheese Shop ingredient list: exactly 1 bread, 1 protein (a non-meat protein for vegetarians) and 1 cheese, plus any number of condiments and produce. If it breaks a rule, the app sends the errors back and asks once more.
-- **🥪 Log a real surprise sandwich:** order a real "surprise!" at the shop, log what the employee made, and compare it with what Claude would have made from the same information.
+- **Log a real surprise sandwich:**\
+  Order a real "surprise!" at the shop, log what the employee made, and compare it with what Claude would have made from the same information.
+- **About:**\
+  This README, figures included, so visitors can see the research behind the app.
 
 Every result is logged to `outputs/` as research data.
 
 ## Run it
+The app is hosted on Streamlit Community Cloud at the link above. It redeploys on its own whenever `main` changes, and its Anthropic API key is stored in the app's Secrets on share.streamlit.io, not in this repo. Results it logs to `outputs/` are erased whenever the hosted app restarts.
+
+To run it on your own computer:
 ```bash
 pip install -r requirements.txt
 streamlit run app.py
@@ -28,59 +39,66 @@ To open the app on your phone during the presentation: run `streamlit run app.py
 
 ## Adding the expert data
 1. Download the Google Form responses as a CSV.
-2. Run `python scripts/process_expert_form.py "path/to/responses.csv"`.
+2. Run `python scripts/process_expert_form.py "path/to/responses.csv" data/employee_ratings_new_ingredients.csv`.
+   The second file holds the ratings for the 8 ingredients added later: the 6 add-on cheeses, balsamic and red wine vinegar (see Limitations).
 3. Restart the app. The expert side now uses the employees' real scores and descriptive words.
 
 ## Results: profiling (Claude vs. employee flavor scores)
-Run `python scripts/profiling_analysis.py "path/to/responses.csv"` to regenerate these charts in `figures/`.
+Run `python scripts/profiling_analysis.py "path/to/responses.csv" data/employee_ratings_new_ingredients.csv` to regenerate these charts in `figures/`.
 
 - Claude's scores track the employee average closely (Spearman ρ = 0.78, mean absolute error 0.43 on the 0–3 scale).
-- Claude agrees with the employee consensus more than any single employee does (leave-one-out ρ 0.74–0.79 for Claude vs. 0.50–0.71 for employees).
-- Claude scores higher overall, most of all on "fatty" (+0.60).
-- Caveat: only 4 raters.
+- Claude agrees with the employee consensus more than any single employee does (leave-one-out ρ 0.74–0.79 for Claude vs. 0.51–0.71 for employees).
+- Claude scores higher overall, most of all on "fatty" (+0.58).
+- Caveat: only 4 raters. The 8 ingredients added later were rated by one employee, so they count toward the Claude vs. employee-average numbers but not the employee-vs-employee ones (see Limitations).
 
 ![Leave-one-out agreement](figures/1_agreement_leave_one_out.png)
 ![Agreement and bias by dimension](figures/2_by_dimension.png)
 ![Claude minus employees, per ingredient](figures/3_difference_heatmap.png)
 
 ## Results: flavor map (ingredient "land cover")
-Run `python scripts/flavor_map.py "path/to/responses.csv"` (employee scores) or `python scripts/flavor_map.py` (Claude's scores).
+Run `python scripts/flavor_map.py "path/to/responses.csv" data/employee_ratings_new_ingredients.csv` (employee scores) or `python scripts/flavor_map.py` (Claude's scores).
 
 We borrow the method remote sensing uses to classify land cover. Each ingredient is a "pixel," and its 8 flavor scores are its "spectral bands." K-means groups the ingredients into 4 flavor classes, and PCA flattens the 8 flavors onto a 2D "flavor plane." The shaded background works like a classified land-cover map, and the compass shows which way each flavor pulls.
 
 | Employee classes | Claude classes |
 |---|---|
-| **umami + fatty (23):** meats, all cheeses, mayo, butter, avocado | **umami + fatty (16):** meats and hard cheeses |
-| | **fatty + creamy (10):** soft cheeses, mayo, butter, avocado, egg |
-| **acidic + salty (9):** mustards, harissa, sriracha, pickled onion, giardiniera, chèvre | |
-| **crunchy (9):** breads and greens | **crunchy + spicy (15):** breads, greens, mustards, hot sauces, pickles |
-| **sweet + acidic (5):** jams, honey, chutney, quince | **sweet + acidic (5):** same 5 |
+| **umami + fatty (21):** meats, the original cheeses (except chèvre and brie), taleggio, mayo, butter, olive oil, avocado, egg | **umami + fatty (17):** meats, hard cheeses, taleggio, stilton, roquefort, tomato-garlic confit |
+| **creamy + fatty (6):** brillat-savarin, truffle shuffle, cambozola, stilton, roquefort, double-cream brie | **fatty + creamy (13):** soft cheeses (brie, chèvre, mozzarella, the triple-creams, cambozola), mayo, butter, avocado, egg |
+| **crunchy (9):** breads and greens | **crunchy + acidic (16):** breads, greens, mustards, hot sauces, pickles, red wine vinegar |
+| **acidic + sweet (16):** jams, honey, chutney, quince, balsamic, mustards, hot sauces, pickled onion, giardiniera, chèvre, red wine vinegar | **sweet + acidic (6):** jams, honey, chutney, quince, balsamic |
 
-Both agree on the sweet and crunchy groups. Employees put creamy and savory items in one group but give the sharp condiments their own. Claude does the reverse. Bacon is an outlier in both because it's the only item that is crunchy, fatty and umami at once.
+Both agree on a crunchy group of breads and greens, and both lump meats with savory cheeses. Employees put the sharp condiments in with the sweet ones, while Claude groups them with the crunchy pickles and greens. The employees' creamy + fatty group is mostly the add-on bries and blues, which only one employee rated (see Limitations). Bacon is an outlier in both because it's the only item that is crunchy, fatty and umami at once.
 
 ![Flavor map, employee scores](figures/4_flavor_map_employees.png)
 ![Flavor map, Claude scores](figures/4_flavor_map_claude.png)
 
 ## Results: surprise sandwiches from the preference survey (no AI)
-Run `python scripts/recommend_from_survey.py "path/to/responses.csv"` (employee scores) or with no argument (Claude's scores). It reads `data/sandwich_preference.csv`.
+Run `python scripts/recommend_from_survey.py "path/to/responses.csv" data/employee_ratings_new_ingredients.csv` (employee scores) or with no argument (Claude's scores). It reads `data/sandwich_preference.csv`.
 
 How it builds each person's sandwich:
-1. **Taste target:** average the 0–3 flavor ratings the person gave their 3 favorite sandwiches.
-2. **Likes and dislikes:** find Cheese Shop ingredients named in their favorites or in "Likes and dislikes." Up to 2 familiar ingredients get a small bonus, which is smaller for more adventurous people. Ingredients they say they love get a bigger bonus. Anything in a "hate" sentence is excluded, and "too spicy" limits the sandwich's spicy score to 1.
-3. **Search:** score every sandwich with exactly 1 bread, 1 protein, 1 cheese, 1 condiment and 1 produce (2 × 11 × 8 × 14 × 10 = 24,640 sandwiches). A sandwich's profile is the highest score among its ingredients on each flavor, the same way `generator.py` does it.
-4. **Score:** closeness to the taste target (1 − mean gap ÷ 3) plus the familiarity bonus. The script keeps the top 3, each differing from the others by at least 2 ingredients.
+1. **Taste target:**\
+   Average the 0–3 flavor ratings the person gave their 3 favorite sandwiches.
+2. **Likes and dislikes:**\
+   Find Cheese Shop ingredients named in their favorites or in "Likes and dislikes." Up to 2 familiar ingredients get a small bonus, which is smaller for more adventurous people. Ingredients they say they love get a bigger bonus. Anything in a "hate" sentence is excluded, and "too spicy" limits the sandwich's spicy score to 1.
+3. **Search:**\
+   Try every base of exactly 1 bread, 1 protein and 1 cheese (2 × 11 × 15 = 330). For each base, add condiments and produce one at a time, each time taking the one that improves the score most, and stop when nothing improves it (at most 3 of each). That way every condiment and produce on the sandwich is there because it brings the flavor closer to the target, and a sandwich can end up with none. This is the same rule the web prototype uses for its no-AI sandwich. A sandwich's profile is the highest score among its ingredients on each flavor, the same way `generator.py` does it.
+4. **Score:**\
+   Closeness to the taste target (1 − mean gap ÷ 3) plus the familiarity bonus. The script keeps the top 3, each differing from the others by at least 2 ingredients.
 
 Top picks using the employees' ingredient scores:
 
-| Person | Bread | Protein | Cheese | Condiment | Produce | Closeness |
+| Person | Bread | Protein | Cheese | Condiments | Produce | Closeness |
 |---|---|---|---|---|---|---|
-| Shaylee | ciabatta | soppressata | comté | mayonnaise | arugula | 0.91 |
-| Claire | baguette | soppressata | mozzarella | dijon mustard | avocado | 0.92 |
-| Dino | baguette | soppressata | sharp cheddar | olive oil | cucumber | 0.93 |
-| Oscar | ciabatta | roast beef | manchego | mayonnaise | greens | 0.81 |
+| Shaylee | ciabatta | soppressata | cheddar | mayonnaise | arugula, pickled onion | 0.88 |
+| Claire | baguette | pecan chicken salad | taleggio | dijon mustard, olive oil, tomato jam | arugula | 0.95 |
+| Dino | baguette | soppressata | manchego | olive oil | cucumber | 0.93 |
+| Oscar | ciabatta | sous vide egg | manchego | mayonnaise | avocado, greens | 0.81 |
 
-- Soppressata tops 3 of the 4 sandwiches because employees rated it high on salty, umami and fatty at once.
-- With Claude's ingredient scores, the proteins shift to house smoked ham or prosciutto, and tomato-garlic confit shows up often. Which scores you use changes the recommendation.
+- Soppressata tops 2 of the 4 sandwiches because employees rated it high on salty, umami and fatty at once.
+- Most sandwiches stop at 1–2 condiments and 1–2 produce: once those cover the flavors the base is missing, adding more only overshoots. Claire's target is the broadest, so hers takes 3 condiments.
+- Shaylee's pickled onion is there because she said she loves it. It pushes her sandwich's acidity well past her target, but the love bonus outweighs that.
+- Claire's top pick uses taleggio, one of the add-on cheeses rated by one employee only.
+- With Claude's ingredient scores, the proteins shift to prosciutto, sesame tuna salad, turkey or roast beef, tomato-garlic confit shows up often, and two top picks (Shaylee's #3, Oscar's #1) have no condiment at all. Which scores you use changes the recommendation.
 - Matching flavor scores isn't the same as making a good sandwich. This method has no sense of which ingredients go well together, which is what we compare against Claude and the employees.
 - Bread limits the fit. Oscar's favorites have almost no crunch, but both breads are crunchy.
 
@@ -106,6 +124,10 @@ How the project fits together, in three views (all in `figures/workflows/`).
 | 4. Surprise search | ![](figures/workflows/workflow_3_math_slides/4_surprise_search.png) |
 | 5. Result and variants | ![](figures/workflows/workflow_3_math_slides/5_result_and_variants.png) |
 
+## Limitations
+- **Bitter was tried and dropped.** We added bitter as a 9th flavor after the employee ingredient form and the preference survey, then removed it. Only one employee could rate it (`data/employee_ratings_bitter.csv`, entered with `scripts/rate_bitter.py`), so it had no rater agreement. The survey never asked about bitterness, so it couldn't be part of anyone's taste target. And most ingredients aren't bitter: the employee rated 42 of the 52 at 0, and Claude rated 31 at 0. Both sets of bitter scores stay in the data files (`ingredients_claude.csv`, `ingredients_expert.csv`) as a record, but the app, the prototype and the analyses use the 8 flavors.
+- **8 ingredients were rated by one employee.** The add-on cheeses (brillat-savarin and truffle shuffle for "make it fancy"; taleggio, stilton, cambozola and roquefort for "make it stinky") and two condiments (balsamic, red wine vinegar) were added after the other employees had filled out the ingredient form, and there wasn't time for them to rate the new ingredients. Their employee scores are one person's ratings (`data/employee_ratings_new_ingredients.csv`), not an average. They have no rater-agreement values, and the comparison with Claude for these ingredients reflects one person's palate. Anything built from the employee scores, like the employee flavor map and the no-AI survey sandwiches, carries the same caveat for these ingredients.
+
 ## Files
 Each folder has its own README listing what every file in it is.
 
@@ -126,7 +148,8 @@ Key files:
 
 | File | What it is |
 |---|---|
-| `data/ingredients_claude.csv` | Claude's 0–3 flavor scores for the 45 ingredients on the line |
+| `data/ingredients_claude.csv` | Claude's 0–3 flavor scores for the 52 ingredients on the line |
+| `data/cheese_addons.csv` | Which cheeses "make it fancy" (triple-cream brie) and "make it stinky" swap in |
 | `data/cheese_shop_menu_original.csv` | The Cheese Shop menu as written, with prices and add-ons |
 | `data/cheese_shop_menu.csv` | That menu split into our ingredients, used for menu matching. Row 1 is the surprise sandwich and its rule |
 | `data/sandwich_preference.csv` | Preference survey responses |

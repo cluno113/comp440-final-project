@@ -252,7 +252,12 @@ comte,cheese,2,1,0,0,3,2,0,1
 chevre,cheese,1,0,2,0,0,2,0,3
 mozzarella,cheese,1,0,0,0,0,2,0,2
 gruyere,cheese,2,1,0,0,3,2,0,1
-sharp cheddar,cheese,2,0,2,0,2,2,0,0
+brillat-savarin,cheese,1,1,1,0,1,3,0,3
+truffle shuffle,cheese,1,0,0,0,2,3,0,3
+taleggio,cheese,2,0,1,0,3,2,0,3
+stilton,cheese,3,0,1,1,3,3,0,2
+cambozola,cheese,2,0,1,1,2,3,0,3
+roquefort,cheese,3,0,2,2,2,3,0,2
 tomato jam,condiment,0,3,2,0,1,0,0,1
 mayonnaise,condiment,1,0,1,0,0,3,0,3
 dijonnaise,condiment,1,0,2,1,0,2,0,2
@@ -267,6 +272,8 @@ dijon mustard,condiment,1,0,2,2,0,0,0,1
 butter,condiment,1,0,0,0,0,3,0,2
 olive oil,condiment,0,0,0,1,0,3,0,0
 sriracha,condiment,1,1,1,3,1,0,0,1
+balsamic,condiment,0,2,3,0,1,0,0,0
+red wine vinegar,condiment,0,0,3,0,0,0,0,0
 avocado,produce,0,0,0,0,0,2,0,3
 pickled onion,produce,0,1,3,0,0,0,2,0
 romaine,produce,0,0,0,0,0,0,3,0
@@ -282,10 +289,10 @@ const DIMS = ["salty", "sweet", "savory", "acidic", "spicy", "fatty", "crunchy",
 const HINTS = { salty: "", sweet: "", savory: "meaty, umami", acidic: "tangy, sour", spicy: "heat, bite", fatty: "rich", crunchy: "", creamy: "" };
 const CATS = [
   { key: "bread", label: "Bread", hint: "pick 1" },
-  { key: "protein", label: "Protein", hint: "pick 1 or more", multi: true },
-  { key: "cheese", label: "Cheese", hint: "pick 1" },
-  { key: "condiment", label: "Condiments", hint: "pick as many as you like", multi: true },
-  { key: "produce", label: "Produce", hint: "pick as many as you like", multi: true },
+  { key: "protein", label: "Protein", hint: "optional: pick none, 1 or more", multi: true },
+  { key: "cheese", label: "Cheese", hint: "optional: pick none or 1" },
+  { key: "condiment", label: "Condiments", hint: "optional: pick as many as you like", multi: true },
+  { key: "produce", label: "Produce", hint: "optional: pick as many as you like", multi: true },
 ];
 const arr = x => Array.isArray(x) ? x : x ? [x] : [];
 const ING = RAW.trim().split("\n").map(line => {
@@ -299,7 +306,7 @@ const MENU_CSV = `turkey club|17|ciabatta or baguette|turkey;bacon||tomato jam;m
 the grinder|17|ciabatta or baguette|turkey;soppressata;mortadella|manchego|dijonnaise|giardiniera|
 tuna b\u00e1nh m\u00ec|17|ciabatta or baguette|sesame tuna salad|||jalapeno;pickled carrot;cucumber;cilantro|
 roast beef|17|ciabatta or baguette|roast beef|cheddar|house mustard|pickled onion|
-prosciutto + fig|15|ciabatta or baguette|prosciutto|ricotta|fig jam||
+prosciutto + fig|15|ciabatta or baguette|prosciutto||fig jam||
 prosciutto + brie|15|ciabatta or baguette|prosciutto|double-cream brie|olive oil||fancy;stinky
 t-chut|16|ciabatta or baguette|turkey|double-cream brie|cranberry chutney||fancy;bacon
 house smoked ham|15|ciabatta or baguette|house smoked ham|comte|butter||
@@ -315,20 +322,22 @@ const MENU = MENU_CSV.trim().split("\n").map(line => {
 });
 const SURPRISE_PRICE = 15;              // "surprise!" on the menu
 const ADDON_PRICE = { bacon: 2, fancy: 2.5, stinky: 2.5 };
-/* add-on cheese swaps (our picks from the line; swap in the shop's real ones) */
-const FANCY = ["double-cream brie", "comte", "gruyere", "manchego"];
-const STINKY = ["chevre", "gruyere", "sharp cheddar"];
+/* add-on cheese swaps, from data/cheese_addons.csv: fancy = a triple-cream brie, stinky = a stinky cheese */
+const FANCY = ["brillat-savarin", "truffle shuffle"];
+const STINKY = ["taleggio", "stilton", "cambozola", "roquefort"];
 
 const COLORS = {
   ciabatta: "#d9a35b", baguette: "#c98a3f", turkey: "#e8c4a0", bacon: "#c0473a", soppressata: "#a33a3a",
   mortadella: "#f0a3a8", "sesame tuna salad": "#d8c79a", "roast beef": "#8a3b32", prosciutto: "#e07a7a",
   "house smoked ham": "#e89a8a", "chorizo cantimpalo": "#b8402e", "pecan chicken salad": "#e3cf9c",
   "sous vide egg": "#f5d142", manchego: "#f0dc9a", cheddar: "#f2a93b", "double-cream brie": "#f6efd8",
-  comte: "#eccb6a", chevre: "#f4f4ea", mozzarella: "#f1efe2", gruyere: "#e8c262", "sharp cheddar": "#f09a2a",
+  comte: "#eccb6a", chevre: "#f4f4ea", mozzarella: "#f1efe2", gruyere: "#e8c262",
+  "brillat-savarin": "#faf3dc", "truffle shuffle": "#ece2c4", taleggio: "#f0d58c", stilton: "#e6dcc0",
+  cambozola: "#f3ead0", roquefort: "#dfe3d6",
   "tomato jam": "#c8352e", mayonnaise: "#f6f0d0", dijonnaise: "#e6c65a", "house mustard": "#d6a92a",
   "fig jam": "#7a3556", "cranberry chutney": "#a3203a", "quince paste": "#d9822b", harissa: "#b52a1e",
   "tomato-garlic confit": "#d24b33", honey: "#f2b51e", "dijon mustard": "#d9b23a", butter: "#f7e08a",
-  "olive oil": "#a8b23a", sriracha: "#e2321f", avocado: "#7fb04a", "pickled onion": "#c25a9e",
+  "olive oil": "#a8b23a", sriracha: "#e2321f", balsamic: "#4a2230", "red wine vinegar": "#8c2a3a", avocado: "#7fb04a", "pickled onion": "#c25a9e",
   romaine: "#6fbf55", giardiniera: "#e5a83a", jalapeno: "#3f8f3a", "pickled carrot": "#f08a2a",
   cucumber: "#4f9a4a", cilantro: "#3f9a3a", greens: "#4a8f3e", arugula: "#3d7f3a",
 };
@@ -433,11 +442,18 @@ function blank() { return { profile: null, sessions: [], gallery: [], ratings: {
 function normalize(d) {
   const b = blank();
   if (!d || typeof d !== "object") return b;
-  if (Array.isArray(d.profile) && d.profile.length === DIMS.length) b.profile = d.profile.map(Number);
-  if (Array.isArray(d.sessions)) b.sessions = d.sessions.slice(-30);
-  if (Array.isArray(d.gallery)) b.gallery = d.gallery.slice(-60).filter(g => g && typeof g === "object").map(fixEntry);
+  const p = dropBitter(d.profile);
+  if (Array.isArray(p) && p.length === DIMS.length) b.profile = p.map(Number);
+  if (Array.isArray(d.sessions)) b.sessions = d.sessions.slice(-30).filter(x => x && typeof x === "object")
+    .map(x => Object.assign(x, { radar: dropBitter(x.radar), profile: dropBitter(x.profile) }));
+  if (Array.isArray(d.gallery)) b.gallery = d.gallery.slice(-60).filter(g => g && typeof g === "object").map(fixEntry)
+    .map(g => Object.assign(g, { profile: dropBitter(g.profile) }));
   if (d.ratings && typeof d.ratings === "object") b.ratings = d.ratings;
   return b;
+}
+function dropBitter(a) {               // profiles saved while bitter was a flavor have 9 values: remove bitter (5th)
+  if (!Array.isArray(a) || a.length !== DIMS.length + 1) return a;
+  const out = a.slice(); out.splice(4, 1); return out;
 }
 function fixEntry(g) {                 // entries saved by the first version of this page
   if (Array.isArray(g.items)) {
@@ -542,7 +558,7 @@ function viewPlay() {
 
 function stepBuild() {
   const P = G.picks;
-  const need = [!P.bread && "a bread", !P.protein.length && "a protein", !P.cheese && "a cheese"].filter(Boolean);
+  const need = [!P.bread && "a bread"].filter(Boolean);  // only the bread is required; everything else is optional
   const count = allNames(P).length;
   const isOn = (c, n) => (c.multi ? P[c.key].includes(n) : P[c.key] === n);
   const toggle = (c, n) => {
@@ -564,7 +580,7 @@ function stepBuild() {
   G.lastPick = null;
   return h("section", { class: "panel" },
     h("div", { class: "spread" }, h("h2", {}, "Build your favorite sandwich"), h("span", { class: "muted small" }, count + " ingredient" + (count === 1 ? "" : "s"))),
-    h("p", { class: "muted", style: "margin:6px 0 16px" }, "Pile on whatever you love from the Cheese Shop line: one bread and one cheese, and as many proteins, condiments and produce as you want. Next you'll rate how each one tastes."),
+    h("p", { class: "muted", style: "margin:6px 0 16px" }, "Pile on whatever you love from the Cheese Shop line: one bread, then any protein, cheese, condiments and produce you want, or none at all. Next you'll rate how each one tastes."),
     h("div", { class: "build" },
       h("div", {}, cats),
       h("aside", { class: "plate panel", style: "box-shadow:4px 4px 0 var(--ink)" },
@@ -877,7 +893,7 @@ function resultsGrid() {
     left = h("article", { class: "panel rec" },
       h("div", { class: "rec-head" }, h("span", { class: "tag claude" }, "Claude's pick")),
       h("div", { class: "thinking", role: "status" },
-        h("div", { class: "hop" }, [R.fav.bread, R.fav.protein[0], R.fav.cheese].map(n => h("img", { class: "sprite", src: iconURL(n), alt: "" }))),
+        h("div", { class: "hop" }, [R.fav.bread, R.fav.protein[0], R.fav.cheese].filter(Boolean).map(n => h("img", { class: "sprite", src: iconURL(n), alt: "" }))),
         h("p", {}, "Claude is building your surprise sandwich…"),
         h("p", { class: "small muted" }, "This can take up to a minute."),
         h("button", { class: "btn ghost", type: "button", onclick: () => { if (claudeCtl) claudeCtl.abort(); const m = surpriseMatch(R.target); const entry = m ? addToGallery("match", "Surprise sandwich", m.sw, { closeness: m.sc, price: SURPRISE_PRICE }) : null; R.claude = { state: "fallback", code: "stopped", entry, retry: true }; persist(); refreshResults(); } }, "Stop")));
@@ -951,7 +967,7 @@ function viewTaste() {
   const rated = Object.keys(S.ratings).filter(n => BY[n]);
   const gaps = rated.map(n => {
     let best = null;
-    DIMS.forEach(d => { const me = S.ratings[n][d], cl = r1(BY[n].c[d] * 10 / 3); const g = Math.abs(me - cl); if (!best || g > best.g) best = { n, d, me, cl, g }; });
+    DIMS.forEach(d => { const me = S.ratings[n][d]; if (me == null) return; const cl = r1(BY[n].c[d] * 10 / 3); const g = Math.abs(me - cl); if (!best || g > best.g) best = { n, d, me, cl, g }; });
     return best;
   }).sort((a, b) => b.g - a.g).slice(0, 6);
   const likedN = S.gallery.filter(g => g.liked).length;

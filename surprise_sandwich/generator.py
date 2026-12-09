@@ -16,9 +16,19 @@ try:
 except ImportError:
     pass
 
+# On Streamlit Community Cloud the key lives in the app's Secrets (never in GitHub). Copy it into the
+# environment so the Anthropic client finds it the same way it finds a local .env key.
+if not os.getenv("ANTHROPIC_API_KEY"):
+    try:
+        import streamlit as st
+        if "ANTHROPIC_API_KEY" in st.secrets:
+            os.environ["ANTHROPIC_API_KEY"] = st.secrets["ANTHROPIC_API_KEY"]
+    except Exception:
+        pass
+
 # ---------------- config ----------------
 MODEL = "claude-sonnet-5-5"
-TEMPERATURE = 1.0
+TEMPERATURE = 1.0  # the API default; logged with each result, not sent (current SDKs and models reject it)
 PROMPT_VERSION = "surprise_v3"
 
 ROOT = Path(__file__).parent
@@ -27,6 +37,8 @@ OUT = ROOT / "outputs"
 OUT.mkdir(exist_ok=True)
 
 DIMS = ["salty", "sweet", "acidic", "spicy", "umami", "fatty", "crunchy", "creamy"]
+# Bitter was tried as a 9th flavor and dropped (see the README's Limitations); its scores stay in the data files
+# but aren't used. A missing score loads as NaN and is left out of comparisons, not counted as 0.
 CATEGORIES = ["bread", "protein", "cheese", "condiment", "produce"]
 # The Cheese Shop's "surprise!" menu item: 1 protein and 1 cheese, plus as many condiments and produce as the
 # employee thinks it needs (capped at 10 each only so a runaway answer is rejected).
@@ -40,6 +52,9 @@ def load_ingredients(kind="claude"):
         return None
     df = pd.read_csv(path)
     df["ingredient"] = df["ingredient"].str.strip().str.lower()
+    for d in DIMS:
+        if d not in df.columns:
+            df[d] = np.nan
     return df.set_index("ingredient")
 
 
@@ -64,7 +79,7 @@ def load_descriptions():
 
 # ---------------- profiles & similarity ----------------
 def profile(items, ing):
-    """Sandwich flavor profile = max of each dimension across its ingredients."""
+    """Sandwich flavor profile = max of each dimension across its ingredients (NaN where none has a score)."""
     known = [i for i in items if i in ing.index]
     if not known:
         return np.zeros(len(DIMS))
@@ -72,7 +87,10 @@ def profile(items, ing):
 
 
 def cosine(a, b):
+    """Cosine similarity over the flavors both vectors have scores for."""
     a, b = np.asarray(a, float), np.asarray(b, float)
+    ok = np.isfinite(a) & np.isfinite(b)
+    a, b = a[ok], b[ok]
     denom = np.linalg.norm(a) * np.linalg.norm(b)
     return float(a @ b / denom) if denom else 0.0
 
@@ -82,22 +100,45 @@ def overlap(a, b):
     return len(a & b) / len(a | b) if a | b else 0.0
 
 
+def with_ratings(ing, ratings):
+    """Copy of ing where every ingredient you rated uses your scores instead (the prototype's rule). Your ratings
+    are 0-10, so they're scaled to the data's 0-3 (x 3/10)."""
+    out = ing.copy()
+    out[DIMS] = out[DIMS].astype(float)
+    for name, r in (ratings or {}).items():
+        if name in out.index:
+            for d in DIMS:
+                if r.get(d) is not None:
+                    out.loc[name, d] = r[d] * 3 / 10
+    return out
+
+
 def persona_vector(persona):
-    return np.array([persona["prefs"][d] for d in DIMS], float)
+    return np.array([persona["prefs"].get(d, 0) for d in DIMS], float)  # a flavor a saved persona lacks: 0
 
 
 # ---------------- prompt building ----------------
 def describe_persona(p):
-    likes = ", ".join(f"{d} {p['prefs'][d]}/3" for d in DIMS)
+    likes = ", ".join(f"{d} {p['prefs'][d]}/3" if d in p["prefs"] else f"{d} not given" for d in DIMS)
     return (
         f"Name: {p['name']}\n"
         f"How much they like each quality (0-3): {likes}\n"
         f"Favorite sandwich: {p.get('favorite') or 'not given'}\n"
+        f"{rated_text(p.get('ingredient_ratings'))}"
         f"Loves: {p.get('loves') or 'not given'}\n"
         f"Hates: {p.get('hates') or 'nothing listed'}\n"
         f"Dietary restrictions: {p.get('diet') or 'none'}\n"
         f"Adventurousness: {p['adventure']}/5"
     )
+
+
+def rated_text(ratings):
+    """The customer's own 0-10 ratings, for the prompt (the prototype sends these too)."""
+    if not ratings:
+        return ""
+    lines = "\n".join(f"- {n}: " + ", ".join(f"{d} {r[d]}" for d in DIMS if r.get(d) is not None)
+                      for n, r in ratings.items())
+    return f"Their own ratings of ingredients they've tasted (0-10; use these over the scores below):\n{lines}\n"
 
 
 def ingredient_table(ing):
@@ -123,7 +164,7 @@ def call_claude(prompt, max_tokens=800):
         import anthropic
         client = anthropic.Anthropic()
         msg = client.messages.create(
-            model=MODEL, max_tokens=max_tokens, temperature=TEMPERATURE,
+            model=MODEL, max_tokens=max_tokens,
             messages=[{"role": "user", "content": prompt}],
         )
         return "".join(b.text for b in msg.content if b.type == "text")
@@ -222,7 +263,7 @@ def disagreements(items, claude_ing, expert_ing, threshold=1):
         if i in claude_ing.index and i in expert_ing.index:
             for d in DIMS:
                 c, e = claude_ing.loc[i, d], expert_ing.loc[i, d]
-                if abs(c - e) >= threshold:
+                if pd.notna(c) and pd.notna(e) and abs(c - e) >= threshold:
                     out.append(f"**{i}**: Claude says {d} = {c:g}; experts say {e:.1f}")
     return out
 

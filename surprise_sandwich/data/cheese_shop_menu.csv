@@ -4,7 +4,7 @@ turkey club,17,sandwich,ciabatta or baguette,turkey;bacon,,tomato jam;mayonnaise
 the grinder,17,sandwich,ciabatta or baguette,turkey;soppressata;mortadella,manchego,dijonnaise,giardiniera,,"turkey, soppressata, mortadella, manchego, giardiniera, dijonnaise",
 tuna bánh mì,17,sandwich,ciabatta or baguette,sesame tuna salad,,,jalapeno;pickled carrot;cucumber;cilantro,,"sesame tuna salad, jalapeño, pickled carrot, cucumber, herbs","""herbs"" scored as cilantro"
 roast beef,17,sandwich,ciabatta or baguette,roast beef,cheddar,house mustard,pickled onion,,"smoked cheddar, pickled onions, house mustard",smoked cheddar scored as cheddar
-prosciutto + fig,15,sandwich,ciabatta or baguette,prosciutto,ricotta,fig jam,,,"prosciutto di parma, ricotta, fig jam",ricotta isn't in the ingredient scores yet so it's left out of the flavor profile
+prosciutto + fig,15,sandwich,ciabatta or baguette,prosciutto,,fig jam,,,"prosciutto di parma, ricotta, fig jam","the menu lists ricotta, which isn't on our ingredient list, so it's left out"
 prosciutto + brie,15,sandwich,ciabatta or baguette,prosciutto,double-cream brie,olive oil,,fancy;stinky,"prosciutto di parma, evoo, double-cream brie",make it fancy/stinky +2.5
 t-chut,16,sandwich,ciabatta or baguette,turkey,double-cream brie,cranberry chutney,,fancy;bacon,"house roasted ferndale farm turkey, double-cream brie, cranberry chutney","make it fancy +2.5, bacon +2"
 house smoked ham,15,sandwich,ciabatta or baguette,house smoked ham,comte,butter,,,"ham, comté fleur, butter",

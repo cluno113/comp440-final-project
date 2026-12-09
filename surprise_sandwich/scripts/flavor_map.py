@@ -8,7 +8,8 @@ The analogy:
     PCA               -> squash 8 bands onto a 2D "flavor plane" we can look at
 
 Usage:
-    python scripts/flavor_map.py "path/to/Cheese Shop Ingredient Flavor Profiles (Responses).csv"   # employee averages
+    python scripts/flavor_map.py "path/to/Cheese Shop Ingredient Flavor Profiles (Responses).csv" \
+        data/employee_ratings_new_ingredients.csv                                                       # employee averages
     python scripts/flavor_map.py                                                                      # Claude's scores
 
 Writes (to figures/):
@@ -28,19 +29,23 @@ matplotlib.use("Agg")
 matplotlib.rcParams["svg.fonttype"] = "none"
 import matplotlib.pyplot as plt
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from responses import read_responses  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 FIG = ROOT / "figures"
-DIMS = ["salty", "sweet", "acidic", "spicy", "umami", "fatty", "crunchy", "creamy"]
+DIMS = ["salty", "sweet", "acidic", "spicy", "umami", "fatty", "crunchy", "creamy"]   # bitter was tried and dropped
 PALETTE = ["#d97a3a", "#3a7bd5", "#4caf50", "#c2185b", "#8e6bbf", "#e0b000", "#00897b", "#6d4c41"]
 MARKERS = {"bread": "s", "protein": "o", "cheese": "D", "condiment": "^", "produce": "P"}
 SEED = 440
 
 
 def load_profiles(responses=None):
+    """responses: None for Claude's scores, or one or more employee response CSV paths."""
     claude = pd.read_csv(ROOT / "data" / "ingredients_claude.csv")
-    if responses is None:
+    if not responses:
         return claude.set_index("ingredient"), "claude"
-    resp = pd.read_csv(responses)
+    resp = read_responses(responses)
     rows = []
     for col in resp.columns:
         m = re.match(r"(.+) \[(\w+)", col)  # "brie [Acidic (tangy/sour)]"
@@ -90,12 +95,15 @@ def silhouette(X, lab):
     return float(np.mean(s))
 
 
-def name_class(centroid):
-    """Name a class after its two strongest 'bands', e.g. 'fatty + umami'."""
+def name_class(centroid, third=False):
+    """Name a class after its two strongest 'bands', e.g. 'fatty + umami'. third=True also adds a third band
+    when it's tied with the second, to tell apart two classes that would otherwise share a name."""
     top = np.argsort(centroid)[::-1]
     if centroid[top[0]] < 1:
         return "mild / neutral"
     names = [DIMS[top[0]]] + ([DIMS[top[1]]] if centroid[top[1]] >= 1 else [])
+    if third and len(names) == 2 and centroid[top[2]] >= 1 and centroid[top[1]] - centroid[top[2]] < .1:
+        names.append(DIMS[top[2]])  # a third band tied with the second (e.g. fatty 2.16, umami 2.16, creamy 2.12)
     return " + ".join(names)
 
 
@@ -126,6 +134,8 @@ def main(responses=None, k=4):
     C = C[order]
     colors = [PALETTE[sl] for sl in slots]
     names = [name_class(c) for c in C]
+    key = lambda n: frozenset(n.split(" + "))
+    names = [name_class(c, third=[key(m) for m in names].count(key(n)) > 1) for c, n in zip(C, names)]
 
     XY, loadings, expl = pca(X)
     df = df.assign(flavor_class=[names[l] for l in lab], x=XY[:, 0], y=XY[:, 1])
@@ -194,8 +204,8 @@ def main(responses=None, k=4):
     for j in range(k):
         members = X[lab == j]
         col = colors[j]
-        ax.plot(range(8), C[j], marker="o", color=col, lw=2.5, label=f"{names[j]} ({len(members)})")
-    ax.set_xticks(range(8), DIMS)
+        ax.plot(range(len(DIMS)), C[j], marker="o", color=col, lw=2.5, label=f"{names[j]} ({len(members)})")
+    ax.set_xticks(range(len(DIMS)), DIMS)
     ax.set_ylim(0, 3.05)
     ax.set_yticks([0, 1, 2, 3], ["0 none", "1 a little", "2 noticeable", "3 dominant"])
     ax.set_ylabel("Average score")
@@ -238,4 +248,4 @@ def _repel(XY, iters=800):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else None)
+    main(sys.argv[1:] or None)

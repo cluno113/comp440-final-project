@@ -1,0 +1,8 @@
+# Same palette as web/prototype.html. base = "light" keeps the app readable when the computer is in dark mode.
+[theme]
+base = "light"
+primaryColor = "#e0533d"
+backgroundColor = "#fffdf6"
+secondaryBackgroundColor = "#f3efe2"
+textColor = "#2b2140"
+font = "monospace"
