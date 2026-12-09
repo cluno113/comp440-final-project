@@ -15,7 +15,9 @@ How well can domain expertise in food pairing be captured? We compare expert, cr
   Build your flavor persona the same way as the web prototype: **Build** your favorite sandwich from the Cheese Shop line (only the bread is required), **Rate** each ingredient 0–10 on the 8 flavors and see how your ratings compare with Claude's, then **Shape** the flavor you want on a radar chart. That shape becomes your taste profile. As in the prototype, your own ratings replace the stored scores for every ingredient you rated: Claude sees them in its prompt, and the menu match, radar chart and similarity score use them instead of Claude's or the experts' scores. Then you get two sandwiches. One comes from Claude (the agent). The other is the staff-designed menu sandwich that best matches your taste profile, computed from expert ratings with no AI involved. Rate both blind, then see the reveal: explanations, agreement scores, a radar chart, the experts' own words, and where Claude disagrees with the experts.
   - Claude builds a surprise sandwich from the Cheese Shop ingredient list: exactly 1 bread, 1 protein (a non-meat protein for vegetarians) and 1 cheese, plus any number of condiments and produce. If it breaks a rule, the app sends the errors back and asks once more.
 - **Log a real surprise sandwich:**\
-  Order a real "surprise!" at the shop, log what the employee made, and compare it with what Claude would have made from the same information.
+  Order a real "surprise!" at the shop, log what the employee made, and compare it with what Claude would have made from the same information. Tick "Add it to the public Gallery tab" to share it.
+- **Gallery:**\
+  Real surprise sandwiches that visitors logged and chose to share, newest first: photo, ingredients, rating, notes, and what Claude would have made instead. Posts are opt-in and public. Personas and flavor ratings are never posted.
 - **About:**\
   This README, figures included, so visitors can see the research behind the app.
 
@@ -34,6 +36,12 @@ The analysis scripts in `scripts/` also need matplotlib (`pip install matplotlib
 **Claude access** (either works):
 - Put `ANTHROPIC_API_KEY=...` in a `.env` file (never commit it), **or**
 - Have Claude Code installed and logged in. The app then calls `claude -p` automatically.
+
+**Gallery posts** are saved as files on this repo's [`gallery-data`](https://github.com/cluno113/comp440-final-project/tree/gallery-data) branch, so they survive restarts. That branch is separate from `main`, so a new post doesn't redeploy the app. Anyone can view the gallery, but posting needs a GitHub token:
+1. On GitHub, go to Settings → Developer settings → Fine-grained tokens and generate a new token. Under Repository access, choose only this repo. Under Permissions, set Contents to Read and write.
+2. Add `GITHUB_TOKEN = "github_pat_..."` to the app's Secrets on share.streamlit.io, or `GITHUB_TOKEN=...` to your local `.env`.
+
+Without a token, the gallery still shows posts, but the "Add it to the public Gallery tab" box is greyed out. To take a post down, delete its files in `entries/` and `photos/` on the `gallery-data` branch.
 
 To open the app on your phone during the presentation: run `streamlit run app.py --server.address 0.0.0.0` and open the "Network URL" it prints (your phone must be on the same Wi-Fi).
 
