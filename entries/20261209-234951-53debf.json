@@ -1,0 +1,35 @@
+{
+  "id": "20261209-234951-53debf",
+  "posted": "2026-12-09T23:49:51",
+  "shown_as": "Claire and Shaylee",
+  "date": "2026-12-09",
+  "told_employee": "Nothing — true surprise",
+  "told_text": "",
+  "bread": "ciabatta",
+  "ingredients": [
+    "house smoked ham",
+    "cheddar",
+    "jalapeno",
+    "pickled onion"
+  ],
+  "other_ingredients": "Pimento-Cheese Spread",
+  "rating": 5,
+  "notes": "",
+  "employee_said": "",
+  "claude_sandwich": {
+    "name": "The Saint Paul Surprise",
+    "bread": "baguette",
+    "ingredients": [
+      "prosciutto",
+      "gruyere",
+      "fig jam",
+      "arugula",
+      "pickled onion",
+      "olive oil"
+    ],
+    "explanation": "You told me nothing, so I built a crowd-pleaser with a little twist. Salty prosciutto and nutty, savory gruyere get balanced by sweet fig jam and bright pickled onion. Peppery arugula and the crackly baguette add crunch, and a drizzle of olive oil ties it all together. It's rich, sweet, tangy and crunchy, with no extreme heat or funky flavors to put anyone off."
+  },
+  "ingredient_overlap": 0.111,
+  "profile_similarity": 0.931,
+  "photo": "photos/20261209-234951-53debf.jpg"
+}
