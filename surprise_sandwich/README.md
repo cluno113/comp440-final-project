@@ -2,6 +2,8 @@
 
 COMP 440 (Collective Intelligence) final project, Macalester College. Claire, Dino, Shaylee.
 
+**▶️ Try the app:** https://comp440-final-project-3nbeig8isdj5p6wykxgccn.streamlit.app/
+
 **Research question:**\
 How well can domain expertise in food pairing be captured? We compare expert, crowd-aggregated, and LLM-generated sandwich recommendations for the Cheese Shop (Saint Paul, MN).
 
@@ -20,6 +22,9 @@ How well can domain expertise in food pairing be captured? We compare expert, cr
 Every result is logged to `outputs/` as research data.
 
 ## Run it
+The app is hosted on Streamlit Community Cloud at the link above. It redeploys on its own whenever `main` changes, and its Anthropic API key is stored in the app's Secrets on share.streamlit.io, not in this repo. Results it logs to `outputs/` are erased whenever the hosted app restarts.
+
+To run it on your own computer:
 ```bash
 pip install -r requirements.txt
 streamlit run app.py
