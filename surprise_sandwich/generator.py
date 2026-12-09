@@ -16,6 +16,16 @@ try:
 except ImportError:
     pass
 
+# On Streamlit Community Cloud the key lives in the app's Secrets (never in GitHub). Copy it into the
+# environment so the Anthropic client finds it the same way it finds a local .env key.
+if not os.getenv("ANTHROPIC_API_KEY"):
+    try:
+        import streamlit as st
+        if "ANTHROPIC_API_KEY" in st.secrets:
+            os.environ["ANTHROPIC_API_KEY"] = st.secrets["ANTHROPIC_API_KEY"]
+    except Exception:
+        pass
+
 # ---------------- config ----------------
 MODEL = "claude-sonnet-5-5"
 TEMPERATURE = 1.0
