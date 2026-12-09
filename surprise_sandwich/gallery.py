@@ -21,19 +21,24 @@ RAW = f"https://raw.githubusercontent.com/{REPO}/{BRANCH}"
 PHOTO_MAX_PX = 1280
 
 
+BAD_TOKEN = ("GitHub rejected GITHUB_TOKEN (401 Bad credentials). Paste the token again in the app's Secrets, "
+             "with no spaces or line breaks, or generate a new one if it expired.")
+
+
 def _token():
-    if os.getenv("GITHUB_TOKEN"):
-        return os.getenv("GITHUB_TOKEN")
-    try:
-        import streamlit as st
-        return st.secrets.get("GITHUB_TOKEN")
-    except Exception:
-        return None
+    token = os.getenv("GITHUB_TOKEN")
+    if not token:
+        try:
+            import streamlit as st
+            token = st.secrets.get("GITHUB_TOKEN")
+        except Exception:
+            token = None
+    return (token or "").strip() or None
 
 
-def _headers():
+def _headers(auth=True):
     h = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
-    if _token():   # also used for reads: unauthenticated API calls share a small per-IP limit on Streamlit Cloud
+    if auth and _token():   # also used for reads: unauthenticated API calls share a small per-IP limit on Streamlit Cloud
         h["Authorization"] = f"Bearer {_token()}"
     return h
 
@@ -60,6 +65,8 @@ def prepare_photo(data):
 def _put(path, data, message):
     r = requests.put(f"{API}/{path}", headers=_headers(), timeout=30, json={
         "message": message, "branch": BRANCH, "content": base64.b64encode(data).decode()})
+    if r.status_code == 401:
+        raise RuntimeError(BAD_TOKEN)
     r.raise_for_status()
 
 
@@ -78,6 +85,8 @@ def post(entry, photo_jpeg=None):
 def load():
     """All entries, newest first, each with `photo_url` ("" if it has no photo)."""
     r = requests.get(f"{API}/entries", params={"ref": BRANCH}, headers=_headers(), timeout=30)
+    if r.status_code == 401:   # a bad token shouldn't hide a public gallery: read without it
+        r = requests.get(f"{API}/entries", params={"ref": BRANCH}, headers=_headers(auth=False), timeout=30)
     if r.status_code == 404:   # no posts yet
         return []
     r.raise_for_status()
