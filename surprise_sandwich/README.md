@@ -104,6 +104,26 @@ Top picks using the employees' ingredient scores:
 
 ![Surprise sandwiches from the survey](figures/6_survey_sandwiches_employees.png)
 
+## Workflow diagrams
+How the project fits together, in three views (all in `figures/workflows/`).
+
+**1. Inputs and scoring**
+![Workflow 1: inputs and scoring](figures/workflows/workflow_1_inputs_and_scoring.png)
+
+**2. Web prototype**
+![Workflow 2: web prototype](figures/workflows/workflow_2_web_prototype.png)
+
+**3. The math** (overview, then step-by-step slides)
+![Workflow 3: the math](figures/workflows/workflow_3_math.png)
+
+| Step | Slide |
+|---|---|
+| 1. Taste target | ![](figures/workflows/workflow_3_math_slides/1_taste_target.png) |
+| 2. Sandwich profile | ![](figures/workflows/workflow_3_math_slides/2_sandwich_profile.png) |
+| 3. Closeness | ![](figures/workflows/workflow_3_math_slides/3_closeness.png) |
+| 4. Surprise search | ![](figures/workflows/workflow_3_math_slides/4_surprise_search.png) |
+| 5. Result and variants | ![](figures/workflows/workflow_3_math_slides/5_result_and_variants.png) |
+
 ## Limitations
 - **Bitter was tried and dropped.** We added bitter as a 9th flavor after the employee ingredient form and the preference survey, then removed it. Only one employee could rate it (`data/employee_ratings_bitter.csv`, entered with `scripts/rate_bitter.py`), so it had no rater agreement. The survey never asked about bitterness, so it couldn't be part of anyone's taste target. And most ingredients aren't bitter: the employee rated 42 of the 52 at 0, and Claude rated 31 at 0. Both sets of bitter scores stay in the data files (`ingredients_claude.csv`, `ingredients_expert.csv`) as a record, but the app, the prototype and the analyses use the 8 flavors.
 - **8 ingredients were rated by one employee.** The add-on cheeses (brillat-savarin and truffle shuffle for "make it fancy"; taleggio, stilton, cambozola and roquefort for "make it stinky") and two condiments (balsamic, red wine vinegar) were added after the other employees had filled out the ingredient form, and there wasn't time for them to rate the new ingredients. Their employee scores are one person's ratings (`data/employee_ratings_new_ingredients.csv`), not an average. They have no rater-agreement values, and the comparison with Claude for these ingredients reflects one person's palate. Anything built from the employee scores, like the employee flavor map and the no-AI survey sandwiches, carries the same caveat for these ingredients.
