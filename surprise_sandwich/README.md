@@ -86,6 +86,26 @@ Top picks using the employees' ingredient scores:
 
 ![Surprise sandwiches from the survey](figures/6_survey_sandwiches_employees.png)
 
+## Workflow diagrams
+How the project fits together, in three views (all in `figures/workflows/`).
+
+**1. Inputs and scoring**
+![Workflow 1: inputs and scoring](figures/workflows/workflow_1_inputs_and_scoring.png)
+
+**2. Web prototype**
+![Workflow 2: web prototype](figures/workflows/workflow_2_web_prototype.png)
+
+**3. The math** (overview, then step-by-step slides)
+![Workflow 3: the math](figures/workflows/workflow_3_math.png)
+
+| Step | Slide |
+|---|---|
+| 1. Taste target | ![](figures/workflows/workflow_3_math_slides/1_taste_target.png) |
+| 2. Sandwich profile | ![](figures/workflows/workflow_3_math_slides/2_sandwich_profile.png) |
+| 3. Closeness | ![](figures/workflows/workflow_3_math_slides/3_closeness.png) |
+| 4. Surprise search | ![](figures/workflows/workflow_3_math_slides/4_surprise_search.png) |
+| 5. Result and variants | ![](figures/workflows/workflow_3_math_slides/5_result_and_variants.png) |
+
 ## Files
 Each folder has its own README listing what every file in it is.
 
