@@ -2,16 +2,16 @@
   "name": "Claire",
   "slug": "claire",
   "base": {
-    "salty": 3.0,
-    "sweet": 0.0,
-    "acidic": 5.0,
-    "spicy": 0.0,
+    "salty": 3.6,
+    "sweet": 3.0,
+    "acidic": 3.2,
+    "spicy": 5.4,
     "umami": 7.0,
-    "fatty": 7.0,
-    "crunchy": 9.0,
+    "fatty": 8.2,
+    "crunchy": 8.4,
     "creamy": 9.0
   },
-  "rounds": 1,
+  "rounds": 2,
   "ing_ratings": {
     "baguette": {
       "salty": 2,
@@ -72,8 +72,78 @@
       "fatty": 0,
       "crunchy": 9,
       "creamy": 0
+    },
+    "ciabatta": {
+      "salty": 0,
+      "sweet": 0,
+      "acidic": 0,
+      "spicy": 0,
+      "umami": 0,
+      "fatty": 0,
+      "crunchy": 5,
+      "creamy": 0
+    },
+    "house smoked ham": {
+      "salty": 4,
+      "sweet": 0,
+      "acidic": 0,
+      "spicy": 0,
+      "umami": 7,
+      "fatty": 8,
+      "crunchy": 0,
+      "creamy": 0
+    },
+    "truffle shuffle": {
+      "salty": 0,
+      "sweet": 0,
+      "acidic": 0,
+      "spicy": 0,
+      "umami": 7,
+      "fatty": 9,
+      "crunchy": 0,
+      "creamy": 9
+    },
+    "quince paste": {
+      "salty": 3,
+      "sweet": 5,
+      "acidic": 2,
+      "spicy": 0,
+      "umami": 0,
+      "fatty": 0,
+      "crunchy": 0,
+      "creamy": 0
+    },
+    "harissa": {
+      "salty": 0,
+      "sweet": 0,
+      "acidic": 0,
+      "spicy": 3,
+      "umami": 0,
+      "fatty": 0,
+      "crunchy": 0,
+      "creamy": 3
+    },
+    "jalapeno": {
+      "salty": 0,
+      "sweet": 0,
+      "acidic": 0,
+      "spicy": 9,
+      "umami": 0,
+      "fatty": 0,
+      "crunchy": 8,
+      "creamy": 0
+    },
+    "greens": {
+      "salty": 0,
+      "sweet": 0,
+      "acidic": 0,
+      "spicy": 0,
+      "umami": 0,
+      "fatty": 0,
+      "crunchy": 5,
+      "creamy": 0
     }
   },
   "likes": [],
-  "updated": "2026-12-10T00:28:57"
+  "updated": "2026-12-10T00:32:40"
 }
