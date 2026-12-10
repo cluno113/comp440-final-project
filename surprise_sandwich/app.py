@@ -11,6 +11,7 @@ import streamlit as st  # type: ignore[reportMissingImports]
 
 import gallery
 import generator as g
+import profiles
 import sprites
 
 sprites.set_categories(g.load_ingredients("claude"))
@@ -148,6 +149,14 @@ img.bob { animation: bob 1s steps(2) infinite; }
 .card { display: grid; grid-template-columns: auto 1fr; column-gap: 16px; }
 .card > * { grid-column: 2; } .card .card-pic { grid-column: 1; grid-row: 1 / span 6; align-self: center; }
 .tag img.sprite { vertical-align: -3px; margin-right: 4px; }
+/* gallery and likes tiles */
+.gtile { background: var(--panel); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 8px; margin: 0 4px 10px 0; }
+.gpic { aspect-ratio: 1; overflow: hidden; border: 2px solid var(--ink); background: var(--panel-2);
+  display: flex; align-items: center; justify-content: center; }
+.gpic img.photo { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gname { font-family: var(--display); font-size: 20px; letter-spacing: 0.03em; line-height: 1.1; margin-top: 6px; }
+.gmeta, .gings { font-size: 17px; line-height: 1.2; }
+.gmeta { color: var(--muted); }
 .thinking { display: flex; gap: 14px; align-items: center; padding: 14px; background: var(--panel-2); border: 3px solid var(--ink); margin: 10px 0; }
 .thinking .hop { display: flex; gap: 8px; }
 .thinking .hop img { animation: bob .6s steps(2) infinite; }
@@ -174,26 +183,6 @@ STARS = ["⭐", "⭐⭐", "⭐⭐⭐", "⭐⭐⭐⭐", "⭐⭐⭐⭐⭐"]
 @st.cache_data(ttl=60, show_spinner=False)
 def load_gallery():
     return gallery.load()
-
-
-def persona_inputs(prefix, defaults=None):
-    d = defaults or {}
-    name = st.text_input("Your name", value=d.get("name", ""), key=f"{prefix}name")
-    st.markdown("**How much do you like…** (0 = not at all, 3 = love it)")
-    cols = st.columns(2)
-    prefs = {}
-    for i, dim in enumerate(g.DIMS):
-        prefs[dim] = cols[i % 2].slider(dim.capitalize(), 0, 3, d.get("prefs", {}).get(dim, 1),
-                                        key=f"{prefix}{dim}")
-    favorite = st.text_input("Favorite sandwich ever", value=d.get("favorite", ""), key=f"{prefix}fav")
-    loves = st.text_input("Ingredients you love", value=d.get("loves", ""), key=f"{prefix}loves")
-    hates = st.text_input("Ingredients you hate (comma-separated)", value=d.get("hates", ""), key=f"{prefix}hates")
-    diet = st.text_input("Dietary restrictions", value=d.get("diet", ""), key=f"{prefix}diet",
-                         placeholder="e.g. vegetarian, no pork")
-    adventure = st.slider("How adventurous are you?", 1, 5, d.get("adventure", 3), key=f"{prefix}adv",
-                          help="1 = stick to what I know · 5 = surprise me with anything")
-    return dict(name=name.strip(), prefs=prefs, favorite=favorite, loves=loves,
-                hates=hates, diet=diet, adventure=adventure)
 
 
 def sandwich_card(title, bread, items, ing, subtitle="", body=""):
@@ -284,12 +273,68 @@ def my_tables(p):
 def reset_round(ss):
     for k in [k for k in ss.keys() if k.startswith(("pick_", "r_", "shape_", "about_"))] + [
             "stage", "persona", "agent", "expert", "metrics", "agent_is_a", "rate_a", "rate_b",
-            "rate_idx", "locked", "target", "name", "order", "about"]:
+            "rate_idx", "locked", "target", "order", "about", "round_id"]:
         ss.pop(k, None)
 
 
+def tile_html(pic, title, meta, ings):
+    """One square tile for the Gallery and Likes grids (all text already escaped)."""
+    return (f"<div class='gtile'><div class='gpic'>{pic}</div><div class='gname'>{title}</div>"
+            f"<div class='gmeta'>{meta}</div><div class='gings'>{ings}</div></div>")
+
+
+def load_profile(name):
+    """Load the saved taste profile for this name into the session (a blank one if it's new)."""
+    ss = st.session_state
+    try:
+        doc, sha = profiles.load(name)
+        ss.profile_note = ""
+    except Exception as e:
+        doc, sha = profiles.blank(name), None
+        ss.profile_note = f"Couldn't load a saved profile for {name}, so this starts fresh: {e}"
+    if ss.get("profile_doc", {}).get("slug") != doc["slug"]:
+        ss.ing_ratings = dict(doc.get("ing_ratings", {}))   # someone else's session: start from their own ratings
+    ss.profile_doc, ss.profile_sha, ss.profile_name = doc, sha, doc["name"]
+
+
+def save_profile():
+    ss = st.session_state
+    if not gallery.can_post():
+        ss.profile_note = "Your profile only lasts this visit here: saving it needs GITHUB_TOKEN."
+        return
+    try:
+        ss.profile_sha = profiles.save(ss.profile_doc, ss.profile_sha)
+        ss.profile_note = ""
+    except Exception as e:
+        ss.profile_note = f"Couldn't save your profile: {e}"
+
+
+def liked_profile(items, table):
+    """A sandwich's flavor profile on the 0-10 scale profiles use (a flavor none of its ingredients has: 0)."""
+    return {d: round(float(v) * 10 / 3, 1) if v == v else 0.0 for d, v in zip(g.DIMS, g.profile(items, table))}
+
+
+def like_button(entry, key):
+    doc = st.session_state.profile_doc
+    liked = any(l["id"] == entry["id"] for l in doc["likes"])
+    if st.button("♥ Liked" if liked else "♡ Like", key=key, type="primary" if liked else "secondary"):
+        profiles.toggle_like(doc, entry)
+        save_profile()
+        st.rerun()
+
+
+def like_summary(doc):
+    n = len(doc["likes"])
+    return (f"{n} liked sandwich{'' if n == 1 else 'es'}: likes add 5% weight each to your taste profile, "
+            f"up to 30% (now {profiles.like_weight(n):.0%}).")
+
+
+KIND_LABEL = {"claude": "Claude's surprise", "menu": "Cheese Shop menu"}
+
+
 # ---------------- tabs ----------------
-tab3, tab1, tab2, tab4 = st.tabs(["About", "Surprise me", "Log a real surprise sandwich", "Gallery"])  # About first, open on load
+tab3, tab1, tab5, tab2, tab4 = st.tabs(["About", "Surprise me", "Your likes", "Log a real surprise sandwich",
+                                       "Gallery"])  # About first, open on load
 
 # ===== TAB 1: blind agent vs expert =====
 with tab1:
@@ -304,7 +349,10 @@ with tab1:
                     "shape the flavor you're after. **The goal is a surprise sandwich:** the AI agent builds you one "
                     "by the menu's rule (1 bread, 1 protein, 1 cheese, plus condiments and produce), and you taste-test "
                     "it blind against the staff-designed menu sandwich closest to your taste.")
-        st.text_input("Your name", key="name", placeholder="so we can save your taste")
+        st.text_input("Your name", key="name", value=ss.get("profile_name", ""),
+                      placeholder="saves your taste profile and likes for next time")
+        st.caption("Use the same name next time to pick up your taste profile and likes. Profiles are saved "
+                   "publicly under your name.")
         left, right = st.columns([3, 1.3], gap="large")
         st.markdown("<style>" + "".join(sprites.pill_css(f"pick_{k}", list(claude_ing[claude_ing.category == k].index))
                                         for k, *_ in PICK_CATS) + "</style>", unsafe_allow_html=True)
@@ -330,12 +378,17 @@ with tab1:
                         f"<p class='muted'>{len(items)} ingredient"
                         f"{'' if len(items) == 1 else 's'}</p><ul class='picklist'>{rows}</ul></div>",
                         unsafe_allow_html=True)
+            name = (ss.get("name") or "").strip()
             ready = bool(ss.get("pick_bread"))
-            if st.button(f"Rate my {len(items)} ingredients" if ready else "Pick a bread", disabled=not ready,
-                         width="stretch"):
+            go_rate = st.button(f"Rate my {len(items)} ingredients" if ready else "Pick a bread", disabled=not ready,
+                                width="stretch")
+            if go_rate and not name:
+                st.warning("Type your name first, so your taste profile can be saved.")
+            elif go_rate:
+                load_profile(name)
                 # widget values disappear once the build widgets stop being drawn, so keep copies
                 ss.order = items
-                ss.about = dict(name=(ss.get("name") or "").strip() or "Guest", hates=ss.get("about_hates", ""),
+                ss.about = dict(name=name, hates=ss.get("about_hates", ""),
                                 diet=ss.get("about_diet", ""), adventure=ss.get("about_adv", 3))
                 ss.rate_idx, ss.locked, ss.stage = 0, False, "rate_ing"
                 st.rerun()
@@ -391,21 +444,35 @@ with tab1:
         chart, ctrl = st.columns([1.4, 1], gap="large")
         with ctrl:
             target = {d: st.slider(d.capitalize(), 0, 10, ss.target[d], key=f"shape_{d}") for d in g.DIMS}
+        doc = ss.profile_doc
+        saved = profiles.effective(doc)
         with chart:
             radar([("Your target", [target[d] for d in g.DIMS], KETCHUP),
-                   ("Your favorite as rated", [ss.target[d] for d in g.DIMS], MUTED)], rmax=10, key="shape_radar")
+                   ("Your favorite as rated", [ss.target[d] for d in g.DIMS], MUTED)]
+                  + ([("Your saved taste", [saved[d] for d in g.DIMS], PICKLE)] if saved else []),
+                  rmax=10, key="shape_radar")
+        if saved:
+            n = len(doc["likes"])
+            st.caption(f"Welcome back, {html.escape(doc['name'])}. Your profile will blend this round (60%) with your "
+                       f"saved taste (40%), plus {n} liked sandwich{'' if n == 1 else 'es'} adding "
+                       f"{profiles.like_weight(n):.0%} weight. That blend is what Claude and the menu match use.")
+        else:
+            st.caption("This is your first round, so this shape becomes your taste profile.")
         b1, b2, _ = st.columns([1, 2, 2])
         if b1.button("Back"):
             ss.stage, ss.rate_idx, ss.locked = "rate_ing", len(ss.order) - 1, False
             st.rerun()
         if b2.button("Make my surprise sandwiches"):
             order, about = ss.order, ss.about
+            new_base = profiles.blend_round(doc["base"], target)        # saved only once Claude answers
+            profile = profiles.effective({**doc, "base": new_base})     # plus the weight of liked sandwiches
             persona = dict(
                 name=about["name"],
-                prefs={d: round(target[d] * 3 / 10, 1) for d in g.DIMS},   # 0-10 target -> the app's 0-3 scale
+                prefs={d: round(profile[d] * 3 / 10, 1) for d in g.DIMS},   # 0-10 profile -> the app's 0-3 scale
                 favorite=f"{order[0]} with " + (", ".join(order[1:]) or "nothing else"),
                 loves=", ".join(order), hates=about["hates"], diet=about["diet"],
-                adventure=about["adventure"], target_0_10=target,
+                adventure=about["adventure"], target_0_10=profile, round_target=target,
+                like_weight=profiles.like_weight(len(doc["likes"])),
                 ingredient_ratings=dict(ss.ing_ratings))   # every rating so far, like the prototype
             hop = st.empty()
             hop.markdown("<div class='thinking'><div class='hop'>" + "".join(sprites.icon(n, 36) for n in order[:3])
@@ -420,7 +487,9 @@ with tab1:
             expert = g.expert_pick(persona, menu, my_tables(persona)[1])
             ss.persona, ss.agent, ss.expert = persona, agent, expert
             ss.agent_is_a = random.random() < 0.5
-            g.save_persona(persona)
+            ss.round_id = f"{date.today():%Y%m%d}-{random.randrange(16 ** 6):06x}"
+            doc.update(base=new_base, rounds=doc.get("rounds", 0) + 1, ing_ratings=dict(ss.ing_ratings))
+            save_profile()
             ss.stage = "taste"
             st.rerun()
 
@@ -480,6 +549,11 @@ with tab1:
             sandwich_card(agent.get("name", "Agent sandwich"), agent["bread"], agent["ingredients"],
                           claude_ing, subtitle=f"You rated it {'⭐' * m['agent_rating']} · "
                           f"Sandwich {'A' if ss.agent_is_a else 'B'}", body=agent.get("explanation", ""))
+            like_button(dict(id=f"{ss.round_id}-claude", kind="claude", name=agent.get("name") or "Claude's surprise",
+                             bread=agent["bread"], ingredients=agent["ingredients"],
+                             note=agent.get("explanation", ""),
+                             profile=liked_profile([agent["bread"]] + agent["ingredients"], my_tables(p)[0])),
+                        key="like_claude")
         with c2:
             st.markdown("### What the experts picked")
             sandwich_card(expert["name"].title(), bread_for_menu(expert["type"]), expert["items"],
@@ -487,6 +561,15 @@ with tab1:
                           f"Sandwich {'B' if ss.agent_is_a else 'A'}",
                           body=f"Staff-designed menu sandwich closest to your taste "
                                f"(match {expert['score']:.0%}).")
+            like_button(dict(id=f"{ss.round_id}-menu", kind="menu", name=expert["name"].title(),
+                             bread=bread_for_menu(expert["type"]), ingredients=expert["items"],
+                             note="Staff-designed Cheese Shop menu sandwich.",
+                             profile=liked_profile(expert["items"], my_tables(p)[1])),
+                        key="like_menu")
+        st.caption("Like a sandwich and it nudges your taste profile toward it next round. "
+                   + like_summary(ss.profile_doc))
+        if ss.get("profile_note"):
+            st.warning(ss.profile_note)
 
         k1, k2 = st.columns(2)
         k1.metric("Ingredient overlap", f"{m['overlap']:.0%}")
@@ -518,18 +601,59 @@ with tab1:
             reset_round(ss)
             st.rerun()
 
+# ===== TAB 5: your liked Surprise me sandwiches =====
+with tab5:
+    ss = st.session_state
+    st.subheader("Your likes")
+    doc = ss.get("profile_doc")
+    if not doc:
+        st.caption("Type the name you use in Surprise me to see the sandwiches you've liked.")
+        who = st.text_input("Your name", key="likes_name")
+        if st.button("Show my likes"):
+            if who.strip():
+                load_profile(who.strip())
+                st.rerun()
+            st.warning("Type your name first.")
+    else:
+        likes = doc["likes"]
+        st.caption(f"{html.escape(doc['name'])} · {like_summary(doc)}")
+        if ss.get("profile_note"):
+            st.warning(ss.profile_note)
+        if doc.get("base"):
+            eff = profiles.effective(doc)
+            radar([("Saved taste", [doc["base"][d] for d in g.DIMS], MUTED),
+                   ("With your likes", [eff[d] for d in g.DIMS], KETCHUP)], rmax=10, key="likes_radar")
+        if not likes:
+            st.info("No likes yet. On the reveal screen in Surprise me, tap ♡ Like under a sandwich.")
+        shown = likes[::-1]   # newest first
+        for row in range(0, len(shown), 3):
+            for col, l in zip(st.columns(3), shown[row:row + 3]):
+                with col:
+                    known = [i for i in l["ingredients"] if i in claude_ing.index]
+                    pic = sprites.sandwich(l["bread"] if l["bread"] in claude_ing.index else "ciabatta", known, 120)
+                    st.markdown(tile_html(pic, html.escape(l["name"]),
+                                          f"{KIND_LABEL.get(l['kind'], '')} · {html.escape(l.get('liked_at', '')[:10])}",
+                                          html.escape(", ".join([l["bread"]] + list(l["ingredients"])))),
+                                unsafe_allow_html=True)
+                    if l.get("note"):
+                        with st.expander("Why"):
+                            st.markdown(html.escape(l["note"]))
+                    if st.button("Unlike", key=f"unlike_{l['id']}"):
+                        profiles.toggle_like(doc, l)
+                        save_profile()
+                        st.rerun()
+        if st.button("Not you? Switch name"):
+            for k in ("profile_doc", "profile_sha", "profile_name", "profile_note", "likes_name"):
+                ss.pop(k, None)
+            st.rerun()
+
 # ===== TAB 2: log a real surprise sandwich =====
 with tab2:
     st.subheader("Log a real Cheese Shop surprise sandwich")
     st.caption("Order a 'surprise!' at the shop, log what the expert made, then see what Claude would have done.")
-    personas = g.load_personas()
-    choice = st.selectbox("Who ordered it?", ["+ New persona"] + sorted(personas))
-    if choice == "+ New persona":
-        with st.expander("Build persona", expanded=True):
-            persona2 = persona_inputs("t2_")
-    else:
-        persona2 = personas[choice]
-        st.caption(f"Using saved persona: {choice}")
+    # no key: when your Surprise me name changes, the box starts again from it
+    who = st.text_input("Who ordered it? (optional)", value=st.session_state.get("profile_name", ""),
+                        help="The name you use in Surprise me. Your saved taste profile goes on the comparison chart.")
 
     with st.form("real_form"):
         visit = st.date_input("Date", value=date.today())
@@ -556,12 +680,17 @@ with tab2:
         submit = st.form_submit_button("Log it & see what Claude would make")
 
     if submit:
-        if not persona2.get("name"):
-            st.warning("Give the persona a name first.")
-        elif not picked or rating is None:
+        if not picked or rating is None:
             st.warning("Pick at least one ingredient and a rating.")
         else:
-            g.save_persona(persona2)
+            persona2 = {"name": who.strip() or "Anonymous", "prefs": {}}
+            if who.strip():
+                try:
+                    saved = profiles.effective(profiles.load(who.strip())[0])
+                except Exception:
+                    saved = None
+                if saved:
+                    persona2.update(prefs={d: round(saved[d] * 3 / 10, 1) for d in g.DIMS}, target_0_10=saved)
             if told.startswith("Nothing"):
                 info_text = "Nothing. This was a true surprise."
                 persona_text = "The customer told you nothing about themselves. Make your best true surprise sandwich."
@@ -637,7 +766,7 @@ with tab2:
         k1.metric("Ingredient overlap", f"{r['overlap']:.0%}")
         k2.metric("Flavor-profile similarity", f"{r['similarity']:.0%}")
         real_items = ([r["bread"]] if r["bread"] in claude_ing.index else []) + r["picked"]
-        radar([("You", g.persona_vector(r["persona"]), MUTED),
+        radar(([("You", g.persona_vector(r["persona"]), MUTED)] if r["persona"].get("prefs") else []) + [
                ("Real sandwich", g.profile(real_items, expert_view), MUSTARD),
                ("Claude", g.profile([r["claude"]["bread"]] + r["claude"]["ingredients"], claude_ing), CLAUDE)])
         st.markdown("#### Claude explains the employee's choice")
@@ -656,15 +785,6 @@ with tab4:
         st.info("No sandwiches yet. Log one in the 'Log a real surprise sandwich' tab and tick "
                 "'Add it to the public Gallery tab'.")
     moderator = st.session_state.get("gallery_moderator", False)
-    st.markdown("""<style>
-.gtile { background: var(--panel); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 8px; margin: 0 4px 10px 0; }
-.gpic { aspect-ratio: 1; overflow: hidden; border: 2px solid var(--ink); background: var(--panel-2);
-  display: flex; align-items: center; justify-content: center; }
-.gpic img.photo { width: 100%; height: 100%; object-fit: cover; display: block; }
-.gname { font-family: var(--display); font-size: 20px; letter-spacing: 0.03em; line-height: 1.1; margin-top: 6px; }
-.gmeta, .gings { font-size: 17px; line-height: 1.2; }
-.gmeta { color: var(--muted); }
-</style>""", unsafe_allow_html=True)
     COLS = 3
     for row in range(0, len(posts or []), COLS):
         for col, p in zip(st.columns(COLS), posts[row:row + COLS]):

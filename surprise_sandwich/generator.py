@@ -268,19 +268,8 @@ def disagreements(items, claude_ing, expert_ing, threshold=1):
     return out
 
 
-# ---------------- logging & personas ----------------
+# ---------------- logging ----------------
 def log_row(filename, row):
     path = OUT / filename
     row = {"timestamp": datetime.now().isoformat(timespec="seconds"), **row}
     pd.DataFrame([row]).to_csv(path, mode="a", header=not path.exists(), index=False)
-
-
-def load_personas():
-    path = OUT / "personas.json"
-    return json.loads(path.read_text()) if path.exists() else {}
-
-
-def save_persona(p):
-    personas = load_personas()
-    personas[p["name"]] = p
-    (OUT / "personas.json").write_text(json.dumps(personas, indent=2))
