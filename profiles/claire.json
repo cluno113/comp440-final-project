@@ -1,0 +1,79 @@
+{
+  "name": "Claire",
+  "slug": "claire",
+  "base": {
+    "salty": 3.0,
+    "sweet": 0.0,
+    "acidic": 5.0,
+    "spicy": 0.0,
+    "umami": 7.0,
+    "fatty": 7.0,
+    "crunchy": 9.0,
+    "creamy": 9.0
+  },
+  "rounds": 1,
+  "ing_ratings": {
+    "baguette": {
+      "salty": 2,
+      "sweet": 0,
+      "acidic": 0,
+      "spicy": 0,
+      "umami": 0,
+      "fatty": 0,
+      "crunchy": 8,
+      "creamy": 0
+    },
+    "bacon": {
+      "salty": 3,
+      "sweet": 0,
+      "acidic": 0,
+      "spicy": 0,
+      "umami": 5,
+      "fatty": 7,
+      "crunchy": 2,
+      "creamy": 0
+    },
+    "comte": {
+      "salty": 3,
+      "sweet": 0,
+      "acidic": 0,
+      "spicy": 0,
+      "umami": 7,
+      "fatty": 4,
+      "crunchy": 0,
+      "creamy": 2
+    },
+    "tomato-garlic confit": {
+      "salty": 2,
+      "sweet": 0,
+      "acidic": 5,
+      "spicy": 0,
+      "umami": 3,
+      "fatty": 2,
+      "crunchy": 0,
+      "creamy": 3
+    },
+    "avocado": {
+      "salty": 0,
+      "sweet": 0,
+      "acidic": 0,
+      "spicy": 0,
+      "umami": 0,
+      "fatty": 7,
+      "crunchy": 0,
+      "creamy": 9
+    },
+    "romaine": {
+      "salty": 0,
+      "sweet": 0,
+      "acidic": 0,
+      "spicy": 0,
+      "umami": 0,
+      "fatty": 0,
+      "crunchy": 9,
+      "creamy": 0
+    }
+  },
+  "likes": [],
+  "updated": "2026-12-10T00:28:41"
+}
