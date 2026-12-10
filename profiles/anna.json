@@ -1,0 +1,119 @@
+{
+  "name": "Anna",
+  "slug": "anna",
+  "base": {
+    "salty": 8.0,
+    "sweet": 6.0,
+    "acidic": 5.0,
+    "spicy": 8.0,
+    "umami": 9.0,
+    "fatty": 8.0,
+    "crunchy": 8.0,
+    "creamy": 7.0
+  },
+  "rounds": 1,
+  "ing_ratings": {
+    "ciabatta": {
+      "salty": 0,
+      "sweet": 3,
+      "acidic": 0,
+      "spicy": 0,
+      "umami": 0,
+      "fatty": 0,
+      "crunchy": 5,
+      "creamy": 0
+    },
+    "sesame tuna salad": {
+      "salty": 2,
+      "sweet": 6,
+      "acidic": 0,
+      "spicy": 0,
+      "umami": 5,
+      "fatty": 2,
+      "crunchy": 0,
+      "creamy": 4
+    },
+    "roquefort": {
+      "salty": 8,
+      "sweet": 1,
+      "acidic": 0,
+      "spicy": 0,
+      "umami": 3,
+      "fatty": 8,
+      "crunchy": 0,
+      "creamy": 7
+    },
+    "olive oil": {
+      "salty": 0,
+      "sweet": 0,
+      "acidic": 0,
+      "spicy": 0,
+      "umami": 4,
+      "fatty": 8,
+      "crunchy": 0,
+      "creamy": 2
+    },
+    "jalapeno": {
+      "salty": 0,
+      "sweet": 0,
+      "acidic": 0,
+      "spicy": 8,
+      "umami": 0,
+      "fatty": 0,
+      "crunchy": 8,
+      "creamy": 0
+    },
+    "avocado": {
+      "salty": 0,
+      "sweet": 3,
+      "acidic": 0,
+      "spicy": 0,
+      "umami": 6,
+      "fatty": 7,
+      "crunchy": 0,
+      "creamy": 7
+    },
+    "cucumber": {
+      "salty": 0,
+      "sweet": 3,
+      "acidic": 4,
+      "spicy": 0,
+      "umami": 0,
+      "fatty": 0,
+      "crunchy": 8,
+      "creamy": 0
+    },
+    "pickled carrot": {
+      "salty": 2,
+      "sweet": 3,
+      "acidic": 5,
+      "spicy": 0,
+      "umami": 0,
+      "fatty": 0,
+      "crunchy": 7,
+      "creamy": 0
+    },
+    "cilantro": {
+      "salty": 0,
+      "sweet": 2,
+      "acidic": 2,
+      "spicy": 1,
+      "umami": 0,
+      "fatty": 0,
+      "crunchy": 2,
+      "creamy": 0
+    },
+    "greens": {
+      "salty": 1,
+      "sweet": 1,
+      "acidic": 3,
+      "spicy": 0,
+      "umami": 0,
+      "fatty": 0,
+      "crunchy": 3,
+      "creamy": 0
+    }
+  },
+  "likes": [],
+  "updated": "2026-12-10T02:28:00"
+}
