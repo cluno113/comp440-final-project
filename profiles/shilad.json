@@ -1,0 +1,59 @@
+{
+  "name": "Shilad",
+  "slug": "shilad",
+  "base": {
+    "salty": 8.0,
+    "sweet": 6.0,
+    "acidic": 2.0,
+    "spicy": 1.0,
+    "umami": 6.0,
+    "fatty": 5.0,
+    "crunchy": 6.0,
+    "creamy": 8.0
+  },
+  "rounds": 1,
+  "ing_ratings": {
+    "ciabatta": {
+      "salty": 1,
+      "sweet": 2,
+      "acidic": 0,
+      "spicy": 0,
+      "umami": 0,
+      "fatty": 0,
+      "crunchy": 6,
+      "creamy": 0
+    },
+    "prosciutto": {
+      "salty": 8,
+      "sweet": 0,
+      "acidic": 0,
+      "spicy": 0,
+      "umami": 6,
+      "fatty": 5,
+      "crunchy": 0,
+      "creamy": 1
+    },
+    "double-cream brie": {
+      "salty": 0,
+      "sweet": 4,
+      "acidic": 0,
+      "spicy": 0,
+      "umami": 0,
+      "fatty": 2,
+      "crunchy": 0,
+      "creamy": 10
+    },
+    "fig jam": {
+      "salty": 0,
+      "sweet": 6,
+      "acidic": 0,
+      "spicy": 0,
+      "umami": 0,
+      "fatty": 0,
+      "crunchy": 0,
+      "creamy": 0
+    }
+  },
+  "likes": [],
+  "updated": "2026-12-10T13:01:58"
+}
