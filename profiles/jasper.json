@@ -1,0 +1,199 @@
+{
+  "name": "Jasper",
+  "slug": "jasper",
+  "base": {
+    "salty": 4.0,
+    "sweet": 4.0,
+    "acidic": 3.0,
+    "spicy": 10.0,
+    "umami": 2.0,
+    "fatty": 8.0,
+    "crunchy": 8.0,
+    "creamy": 5.0
+  },
+  "rounds": 1,
+  "ing_ratings": {
+    "baguette": {
+      "salty": 2,
+      "sweet": 1,
+      "acidic": 0,
+      "spicy": 0,
+      "umami": 1,
+      "fatty": 3,
+      "crunchy": 10,
+      "creamy": 0
+    },
+    "house smoked ham": {
+      "salty": 6,
+      "sweet": 4,
+      "acidic": 0,
+      "spicy": 2,
+      "umami": 8,
+      "fatty": 8,
+      "crunchy": 2,
+      "creamy": 3
+    },
+    "bacon": {
+      "salty": 10,
+      "sweet": 6,
+      "acidic": 0,
+      "spicy": 1,
+      "umami": 6,
+      "fatty": 10,
+      "crunchy": 4,
+      "creamy": 2
+    },
+    "prosciutto": {
+      "salty": 7,
+      "sweet": 3,
+      "acidic": 2,
+      "spicy": 3,
+      "umami": 7,
+      "fatty": 8,
+      "crunchy": 0,
+      "creamy": 3
+    },
+    "mozzarella": {
+      "salty": 7,
+      "sweet": 3,
+      "acidic": 2,
+      "spicy": 0,
+      "umami": 0,
+      "fatty": 10,
+      "crunchy": 0,
+      "creamy": 6
+    },
+    "mayonnaise": {
+      "salty": 6,
+      "sweet": 5,
+      "acidic": 2,
+      "spicy": 0,
+      "umami": 0,
+      "fatty": 10,
+      "crunchy": 0,
+      "creamy": 10
+    },
+    "tomato jam": {
+      "salty": 3,
+      "sweet": 7,
+      "acidic": 5,
+      "spicy": 5,
+      "umami": 7,
+      "fatty": 7,
+      "crunchy": 0,
+      "creamy": 8
+    },
+    "tomato-garlic confit": {
+      "salty": 6,
+      "sweet": 0,
+      "acidic": 4,
+      "spicy": 0,
+      "umami": 7,
+      "fatty": 0,
+      "crunchy": 0,
+      "creamy": 5
+    },
+    "honey": {
+      "salty": 5,
+      "sweet": 10,
+      "acidic": 0,
+      "spicy": 3,
+      "umami": 2,
+      "fatty": 8,
+      "crunchy": 0,
+      "creamy": 10
+    },
+    "butter": {
+      "salty": 6,
+      "sweet": 3,
+      "acidic": 0,
+      "spicy": 0,
+      "umami": 6,
+      "fatty": 10,
+      "crunchy": 0,
+      "creamy": 10
+    },
+    "olive oil": {
+      "salty": 2,
+      "sweet": 0,
+      "acidic": 0,
+      "spicy": 0,
+      "umami": 0,
+      "fatty": 10,
+      "crunchy": 0,
+      "creamy": 9
+    },
+    "balsamic": {
+      "salty": 4,
+      "sweet": 5,
+      "acidic": 0,
+      "spicy": 0,
+      "umami": 6,
+      "fatty": 7,
+      "crunchy": 0,
+      "creamy": 7
+    },
+    "avocado": {
+      "salty": 0,
+      "sweet": 2,
+      "acidic": 0,
+      "spicy": 0,
+      "umami": 5,
+      "fatty": 10,
+      "crunchy": 0,
+      "creamy": 10
+    },
+    "pickled onion": {
+      "salty": 5,
+      "sweet": 5,
+      "acidic": 10,
+      "spicy": 6,
+      "umami": 8,
+      "fatty": 0,
+      "crunchy": 0,
+      "creamy": 0
+    },
+    "jalapeno": {
+      "salty": 0,
+      "sweet": 5,
+      "acidic": 3,
+      "spicy": 10,
+      "umami": 3,
+      "fatty": 0,
+      "crunchy": 3,
+      "creamy": 0
+    },
+    "pickled carrot": {
+      "salty": 6,
+      "sweet": 6,
+      "acidic": 7,
+      "spicy": 8,
+      "umami": 4,
+      "fatty": 0,
+      "crunchy": 10,
+      "creamy": 0
+    },
+    "arugula": {
+      "salty": 0,
+      "sweet": 0,
+      "acidic": 0,
+      "spicy": 0,
+      "umami": 0,
+      "fatty": 0,
+      "crunchy": 5,
+      "creamy": 0
+    },
+    "cucumber": {
+      "salty": 0,
+      "sweet": 0,
+      "acidic": 0,
+      "spicy": 0,
+      "umami": 0,
+      "fatty": 0,
+      "crunchy": 10,
+      "creamy": 0
+    }
+  },
+  "likes": [],
+  "updated": "2026-12-10T02:55:18"
+}
