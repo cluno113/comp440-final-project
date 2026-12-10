@@ -7,6 +7,7 @@ How a profile grows, following web/prototype.html:
   That blend is the profile Claude and the menu match use.
 Anyone who types the same name loads the same profile, and the files are public on GitHub.
 """
+import base64
 import json
 import re
 from datetime import datetime
@@ -34,9 +35,36 @@ def _path(doc_or_name):
     return f"profiles/{s}.json"
 
 
+# Reading and writing profile files. These use only gallery.API, BRANCH, BAD_TOKEN and _headers, so they work
+# even if a running app still holds an older copy of gallery.py (Streamlit can keep one in memory after an update).
+def _get(path):
+    """(bytes, sha) of a file on the branch, or (None, None) if it doesn't exist."""
+    r = requests.get(f"{gallery.API}/{path}", params={"ref": gallery.BRANCH}, headers=gallery._headers(), timeout=30)
+    if r.status_code == 401:   # a bad token shouldn't block reading a public repo
+        r = requests.get(f"{gallery.API}/{path}", params={"ref": gallery.BRANCH},
+                         headers=gallery._headers(auth=False), timeout=30)
+    if r.status_code == 404:
+        return None, None
+    r.raise_for_status()
+    body = r.json()
+    return base64.b64decode(body["content"]), body["sha"]
+
+
+def _put(path, data, message, sha=None):
+    """Create the file, or replace it given the sha of the version being replaced. Returns the new sha."""
+    body = {"message": message, "branch": gallery.BRANCH, "content": base64.b64encode(data).decode()}
+    if sha:
+        body["sha"] = sha
+    r = requests.put(f"{gallery.API}/{path}", headers=gallery._headers(), timeout=30, json=body)
+    if r.status_code == 401:
+        raise RuntimeError(gallery.BAD_TOKEN)
+    r.raise_for_status()
+    return r.json()["content"]["sha"]
+
+
 def load(name):
     """(profile, sha). A name with no saved profile gives a blank one and sha None."""
-    data, sha = gallery._get(_path(name))
+    data, sha = _get(_path(name))
     if data is None:
         return blank(name), None
     return {**blank(name), **json.loads(data)}, sha
@@ -48,12 +76,12 @@ def save(doc, sha):
     body = json.dumps(doc, indent=2, ensure_ascii=False).encode()
     message = f"Profile {doc['slug']}"
     try:
-        return gallery._put(_path(doc), body, message, sha)
+        return _put(_path(doc), body, message, sha)
     except requests.HTTPError as e:
         if e.response is None or e.response.status_code not in (409, 422):   # 409/422: stale or missing sha
             raise
-        _, latest = gallery._get(_path(doc))
-        return gallery._put(_path(doc), body, message, latest)
+        _, latest = _get(_path(doc))
+        return _put(_path(doc), body, message, latest)
 
 
 # ---------------- the profile math (vectors are dicts of flavor -> 0-10) ----------------
