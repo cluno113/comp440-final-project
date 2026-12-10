@@ -3,6 +3,7 @@ import html
 import json
 import random
 import re
+import time
 from datetime import date
 
 import pandas as pd
@@ -314,13 +315,31 @@ def liked_profile(items, table):
     return {d: round(float(v) * 10 / 3, 1) if v == v else 0.0 for d, v in zip(g.DIMS, g.profile(items, table))}
 
 
+LIKE_DEBOUNCE_S = 3
+
+
+def toggle_and_save(entry):
+    """Like or unlike, with a spinner while it saves to GitHub. Another tap on the same sandwich within a few
+    seconds is ignored, so an impatient double tap doesn't undo the like."""
+    ss = st.session_state
+    last = ss.setdefault("like_times", {})
+    if time.time() - last.get(entry["id"], 0) < LIKE_DEBOUNCE_S:
+        return
+    with st.spinner("Saving…"):
+        liked = profiles.toggle_like(ss.profile_doc, entry)
+        save_profile()
+    last[entry["id"]] = time.time()   # counted from when the save finished, when a queued second tap arrives
+    name = entry.get("name") or "that sandwich"
+    ss.like_toast = (("♥ Liked " + name + ": it now nudges your taste profile." if liked else "Unliked " + name + ".")
+                     + (" It isn't saved for next time, though: see the warning." if ss.get("profile_note") else ""))
+    st.rerun()
+
+
 def like_button(entry, key):
     doc = st.session_state.profile_doc
     liked = any(l["id"] == entry["id"] for l in doc["likes"])
     if st.button("♥ Liked" if liked else "♡ Like", key=key, type="primary" if liked else "secondary"):
-        profiles.toggle_like(doc, entry)
-        save_profile()
-        st.rerun()
+        toggle_and_save(entry)
 
 
 def like_summary(doc):
@@ -333,6 +352,8 @@ KIND_LABEL = {"claude": "Claude's surprise", "menu": "Cheese Shop menu"}
 
 
 # ---------------- tabs ----------------
+if toast := st.session_state.pop("like_toast", None):   # set by toggle_and_save just before its rerun
+    st.toast(toast)
 tab3, tab1, tab5, tab2, tab4 = st.tabs(["About", "Surprise me", "Your likes", "Log a real surprise sandwich",
                                        "Gallery"])  # About first, open on load
 
@@ -639,9 +660,7 @@ with tab5:
                         with st.expander("Why"):
                             st.markdown(html.escape(l["note"]))
                     if st.button("Unlike", key=f"unlike_{l['id']}"):
-                        profiles.toggle_like(doc, l)
-                        save_profile()
-                        st.rerun()
+                        toggle_and_save(l)
         if st.button("Not you? Switch name"):
             for k in ("profile_doc", "profile_sha", "profile_name", "profile_note", "likes_name"):
                 ss.pop(k, None)
