@@ -144,6 +144,30 @@
       "creamy": 0
     }
   },
-  "likes": [],
-  "updated": "2026-12-10T00:32:40"
+  "likes": [
+    {
+      "id": "20261210-52c7e5-menu",
+      "kind": "menu",
+      "name": "Pecan Chicken Salad",
+      "bread": "ciabatta or baguette",
+      "ingredients": [
+        "pecan chicken salad",
+        "olive oil",
+        "greens"
+      ],
+      "note": "Staff-designed Cheese Shop menu sandwich.",
+      "profile": {
+        "salty": 3.3,
+        "sweet": 1.7,
+        "acidic": 2.5,
+        "spicy": 0.0,
+        "umami": 5.8,
+        "fatty": 8.3,
+        "crunchy": 5.0,
+        "creamy": 5.8
+      },
+      "liked_at": "2026-12-10T00:32:54"
+    }
+  ],
+  "updated": "2026-12-10T00:32:54"
 }
