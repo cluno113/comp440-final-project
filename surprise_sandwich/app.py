@@ -1,6 +1,8 @@
 """Surprise Sandwich: Claude vs. Cheese Shop experts.  Run with:  streamlit run app.py"""
 import html
+import importlib
 import json
+import os
 import random
 import re
 import time
@@ -14,6 +16,16 @@ import gallery
 import generator as g
 import profiles
 import sprites
+
+# Streamlit reruns this file on every click but keeps the helper modules it already imported, even after their files
+# change (on Streamlit Cloud after a push, or after a local edit), so new app.py code could run against old helpers.
+# Reload a helper the first time this runs in a process and whenever its file has changed since. Reloading updates the
+# module in place, so modules that import each other (profiles uses gallery and generator) all see the new code.
+for _mod in (g, gallery, profiles, sprites):
+    _mtime = os.path.getmtime(_mod.__file__)
+    if getattr(_mod, "_loaded_mtime", None) != _mtime:
+        importlib.reload(_mod)
+        _mod._loaded_mtime = _mtime
 
 sprites.set_categories(g.load_ingredients("claude"))
 st.set_page_config(page_title="Surprise Sandwich", page_icon=sprites.icon_image("ciabatta"), layout="centered")
@@ -132,7 +144,9 @@ img.sprite { image-rendering: pixelated; image-rendering: crisp-edges; display: 
 @keyframes bob { 50% { transform: translateY(-6px); } }
 .hero { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center; margin-bottom: 10px; }
 .hero h1 { margin: 0 0 6px !important; padding: 0 !important; }
-@media (max-width: 640px) { .hero { grid-template-columns: 1fr; gap: 10px; } .stApp .hero h1 { font-size: 34px !important; } }
+.hero [data-testid="stHeaderActionElements"] { display: none; }   /* Streamlit's heading link icon wrapped onto its own line */
+@media (max-width: 640px) { .hero { grid-template-columns: 1fr; gap: 10px; } .stApp .hero h1 { font-size: 34px !important; }
+  .hero-stack img.sprite { width: 60px; } }   /* five 84 px icons don't fit across a phone */
 .hero-stack { display: flex; gap: 6px; align-items: flex-end; }
 .hero-stack img { animation: bob 1.2s steps(2) infinite; }
 .hero-stack img:nth-child(2) { animation-delay: .2s; } .hero-stack img:nth-child(3) { animation-delay: .4s; }
@@ -166,7 +180,7 @@ img.bob { animation: bob 1s steps(2) infinite; }
 """, unsafe_allow_html=True)
 st.markdown(f"<style>{sprites.size_css()}</style>", unsafe_allow_html=True)
 
-HERO = "".join(sprites.icon(n, 60) for n in ["baguette", "prosciutto", "comte", "fig jam", "arugula"])
+HERO = "".join(sprites.icon(n, 84) for n in ["baguette", "prosciutto", "comte", "fig jam", "arugula"])
 st.markdown(f"<div class='hero'><div class='hero-stack'>{HERO}</div><div><h1>Surprise Sandwich</h1>"
             "<span class='hero-sub'>Can an AI capture the St. Paul Cheese Shop's expert instincts? "
             "COMP440 · Collective Intelligence · Macalester College</span></div></div>", unsafe_allow_html=True)
@@ -374,7 +388,7 @@ with tab1:
                       placeholder="saves your taste profile and likes for next time")
         st.caption("Use the same name next time to pick up your taste profile and likes. Profiles are saved "
                    "publicly under your name.")
-        left, right = st.columns([3, 1.3], gap="large")
+        left, right = st.columns([3, 1.9], gap="large")   # wide enough for the 240 px plate sandwich
         st.markdown("<style>" + "".join(sprites.pill_css(f"pick_{k}", list(claude_ing[claude_ing.category == k].index))
                                         for k, *_ in PICK_CATS) + "</style>", unsafe_allow_html=True)
         with left:
