@@ -180,8 +180,11 @@ def _rects(grid, base, oy=0):
                    for y, row in enumerate(grid) for x, c in enumerate(row) if c != ".")
 
 
-def _svg(w, h, body):
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" preserveAspectRatio="xMidYMax meet" '
+def _svg(w, h, body, px=None):
+    """px: the width the sprite is shown at. Giving the SVG that size (not only a viewBox) means the browser never
+    has to scale it: Safari drew size-less SVGs at their raw 12-pixel size inside the bigger box."""
+    size = f'width="{px}" height="{round(px * h / w, 2)}" ' if px else ""
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" {size}viewBox="0 0 {w} {h}" preserveAspectRatio="xMidYMax meet" '
             f'shape-rendering="crispEdges">{body}</svg>')
 
 
@@ -193,9 +196,9 @@ def color(name):
     return COLORS.get(name, "#cccccc")
 
 
-def icon_uri(name, category=None):
+def icon_uri(name, category=None, px=None):
     grid = ICONS[category or CATEGORY_OF.get(name, "condiment")]
-    return _uri(_svg(len(grid[0]), len(grid), _rects(grid, color(name))))
+    return _uri(_svg(len(grid[0]), len(grid), _rects(grid, color(name)), px))
 
 
 # Streamlit strips width/style attributes from HTML in st.markdown, so sizes are CSS classes (w18, w36, ...)
@@ -207,10 +210,10 @@ def size_css():
 
 
 def icon(name, size=40, category=None, cls="sprite"):
-    return f'<img class="{cls} w{size}" src="{icon_uri(name, category)}" alt="">'
+    return f'<img class="{cls} w{size}" src="{icon_uri(name, category, size)}" alt="">'
 
 
-def sandwich_uri(bread, fillings):
+def sandwich_uri(bread, fillings, px=None):
     """bread: an ingredient name (or None); fillings: other ingredient names in any order."""
     order = {"condiment": 0, "protein": 1, "cheese": 2, "produce": 3}
     fill = sorted((n for n in fillings if CATEGORY_OF.get(n) in order), key=lambda n: order[CATEGORY_OF[n]])
@@ -221,11 +224,11 @@ def sandwich_uri(bread, fillings):
     for g, n in grids:
         y -= len(g) - 1
         body += _rects(g, color(n), y - 1)
-    return _uri(_svg(20, h, body))
+    return _uri(_svg(20, h, body, px))
 
 
 def sandwich(bread, fillings, width=160, cls="sprite stack"):
-    return f'<img class="{cls} w{width}" src="{sandwich_uri(bread, fillings)}" alt="Pixel sandwich">'
+    return f'<img class="{cls} w{width}" src="{sandwich_uri(bread, fillings, width)}" alt="Pixel sandwich">'
 
 
 def icon_image(name, scale=8, category=None):
@@ -246,4 +249,4 @@ def pill_css(key, names, size=40):
     """CSS that puts each ingredient's icon on its st.pills button (buttons are in the same order as names)."""
     return "".join(
         f'.st-key-{key} :is([data-baseweb="button-group"], [role="toolbar"], [role="radiogroup"]) > button:nth-of-type({i})::before'
-        f'{{background-image:url("{icon_uri(n)}")}}' for i, n in enumerate(names, 1))
+        f'{{background-image:url("{icon_uri(n, px=44)}")}}' for i, n in enumerate(names, 1))
