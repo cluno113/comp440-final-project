@@ -140,15 +140,15 @@ img.bob { animation: bob 1s steps(2) infinite; }
 /* older Streamlit renders pills in a baseweb button-group; 1.68 uses a role=toolbar (multi) or radiogroup (single) that scrolls sideways, so wrap it */
 [data-testid="stButtonGroup"] :is([role="toolbar"], [role="radiogroup"]) { flex-wrap: wrap; overflow: visible; }
 [data-testid="stButtonGroup"] :is([data-baseweb="button-group"], [role="toolbar"], [role="radiogroup"]) > button { display: flex; align-items: center; flex-direction: column; gap: 4px;
-  min-width: 120px; min-height: 104px; padding: 8px 6px !important; }
-[data-testid="stButtonGroup"] :is([data-baseweb="button-group"], [role="toolbar"], [role="radiogroup"]) > button::before { content: ""; width: 60px; height: 50px;
+  min-width: 104px; min-height: 88px; padding: 8px 6px !important; }
+[data-testid="stButtonGroup"] :is([data-baseweb="button-group"], [role="toolbar"], [role="radiogroup"]) > button::before { content: ""; width: 44px; height: 37px;
   background: center / contain no-repeat; image-rendering: pixelated; }
 [data-testid="stButtonGroup"] :is([data-baseweb="button-group"], [role="toolbar"], [role="radiogroup"]) > button:hover::before { animation: bob .5s steps(2) infinite; }
 .plate-stack { display: flex; justify-content: center; align-items: flex-end; min-height: 190px; margin: 10px 0;
   border-bottom: 10px solid var(--ink); padding-bottom: 2px; }
 .card { display: grid; grid-template-columns: auto 1fr; column-gap: 16px; }
 .card > * { grid-column: 2; } .card .card-pic { grid-column: 1; grid-row: 1 / span 6; align-self: center; }
-.tag img.sprite { vertical-align: -6px; margin-right: 4px; }
+.tag img.sprite { vertical-align: -3px; margin-right: 4px; }
 /* gallery and likes tiles */
 .gtile { background: var(--panel); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 8px; margin: 0 4px 10px 0; }
 .gpic { aspect-ratio: 1; overflow: hidden; border: 2px solid var(--ink); background: var(--panel-2);
@@ -190,9 +190,9 @@ def sandwich_card(title, bread, items, ing, subtitle="", body=""):
     for i in items:
         cat = ing.loc[i, "category"] if i in ing.index else "other"
         by_cat.setdefault(cat, []).append(i)
-    tags = "".join(f"<span class='tag {c}'>{sprites.icon(i, 24) if c in g.CATEGORIES else ''}{i}</span>"
+    tags = "".join(f"<span class='tag {c}'>{sprites.icon(i, 18) if c in g.CATEGORIES else ''}{i}</span>"
                    for c in by_cat for i in by_cat[c])
-    pic = sprites.sandwich(bread if bread in ing.index else "ciabatta", items, 160)   # menu bread -> ciabatta, like the prototype
+    pic = sprites.sandwich(bread if bread in ing.index else "ciabatta", items, 120)   # menu bread -> ciabatta, like the prototype
     st.markdown(
         f"<div class='card'><div class='card-pic'>{pic}</div><h4>{title}</h4>"
         f"{f'<div class=muted>{subtitle}</div>' if subtitle else ''}"
@@ -403,7 +403,7 @@ with tab1:
         st.caption("Slide each flavor from 0 (none) to 10 (the strongest it gets).")
         hero, sliders = st.columns([1, 2.4], gap="large")
         with hero:
-            st.markdown(f"<div class='rate-hero'>{sprites.icon(name, 180, cls='sprite bob')}"
+            st.markdown(f"<div class='rate-hero'>{sprites.icon(name, 132, cls='sprite bob')}"
                         f"<span class='tag {claude_ing.loc[name, 'category']}'>"
                         f"{claude_ing.loc[name, 'category'].capitalize()}</span><h2>{name}</h2></div>",
                         unsafe_allow_html=True)
@@ -475,7 +475,7 @@ with tab1:
                 like_weight=profiles.like_weight(len(doc["likes"])),
                 ingredient_ratings=dict(ss.ing_ratings))   # every rating so far, like the prototype
             hop = st.empty()
-            hop.markdown("<div class='thinking'><div class='hop'>" + "".join(sprites.icon(n, 48) for n in order[:3])
+            hop.markdown("<div class='thinking'><div class='hop'>" + "".join(sprites.icon(n, 36) for n in order[:3])
                          + "</div><span>Claude is building your surprise sandwich…</span></div>", unsafe_allow_html=True)
             try:
                 agent, prompt = g.make_sandwich(g.describe_persona(persona), claude_ing)
@@ -630,7 +630,7 @@ with tab5:
             for col, l in zip(st.columns(3), shown[row:row + 3]):
                 with col:
                     known = [i for i in l["ingredients"] if i in claude_ing.index]
-                    pic = sprites.sandwich(l["bread"] if l["bread"] in claude_ing.index else "ciabatta", known, 160)
+                    pic = sprites.sandwich(l["bread"] if l["bread"] in claude_ing.index else "ciabatta", known, 120)
                     st.markdown(tile_html(pic, html.escape(l["name"]),
                                           f"{KIND_LABEL.get(l['kind'], '')} · {html.escape(l.get('liked_at', '')[:10])}",
                                           html.escape(", ".join([l["bread"]] + list(l["ingredients"])))),
@@ -795,7 +795,7 @@ with tab4:
                 if p.get("photo_url"):
                     pic = f"<img class='photo' src='{html.escape(p['photo_url'], quote=True)}' alt='Sandwich photo'>"
                 else:   # no photo: draw it like the rest of the app
-                    pic = sprites.sandwich(p.get("bread") if p.get("bread") in claude_ing.index else "ciabatta", known, 160)
+                    pic = sprites.sandwich(p.get("bread") if p.get("bread") in claude_ing.index else "ciabatta", known, 120)
                 rating = int(p.get("rating") or 0)
                 st.markdown(
                     f"<div class='gtile'><div class='gpic'>{pic}</div>"
