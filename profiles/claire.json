@@ -74,34 +74,6 @@
       "creamy": 0
     }
   },
-  "likes": [
-    {
-      "id": "20261210-ab1583-menu",
-      "kind": "menu",
-      "name": "Turkey Club",
-      "bread": "ciabatta or baguette",
-      "ingredients": [
-        "turkey",
-        "bacon",
-        "tomato jam",
-        "mayonnaise",
-        "avocado",
-        "pickled onion",
-        "romaine"
-      ],
-      "note": "Staff-designed Cheese Shop menu sandwich.",
-      "profile": {
-        "salty": 4.2,
-        "sweet": 5.0,
-        "acidic": 7.5,
-        "spicy": 0.0,
-        "umami": 6.7,
-        "fatty": 7.0,
-        "crunchy": 9.0,
-        "creamy": 9.0
-      },
-      "liked_at": "2026-12-10T00:28:56"
-    }
-  ],
-  "updated": "2026-12-10T00:28:56"
+  "likes": [],
+  "updated": "2026-12-10T00:28:57"
 }
