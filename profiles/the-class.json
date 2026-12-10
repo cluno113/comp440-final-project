@@ -2,16 +2,16 @@
   "name": "The class",
   "slug": "the-class",
   "base": {
-    "salty": 8.0,
-    "sweet": 6.0,
+    "salty": 8.6,
+    "sweet": 5.4,
     "acidic": 1.0,
-    "spicy": 1.0,
-    "umami": 6.0,
+    "spicy": 0.4,
+    "umami": 5.4,
     "fatty": 3.0,
-    "crunchy": 7.0,
+    "crunchy": 8.2,
     "creamy": 10.0
   },
-  "rounds": 1,
+  "rounds": 2,
   "ing_ratings": {
     "ciabatta": {
       "salty": 0,
@@ -28,7 +28,7 @@
       "sweet": 1,
       "acidic": 0,
       "spicy": 0,
-      "umami": 6,
+      "umami": 5,
       "fatty": 3,
       "crunchy": 0,
       "creamy": 0
@@ -65,5 +65,5 @@
     }
   },
   "likes": [],
-  "updated": "2026-12-10T13:11:55"
+  "updated": "2026-12-10T20:20:53"
 }
