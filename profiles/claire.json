@@ -144,6 +144,34 @@
       "creamy": 0
     }
   },
-  "likes": [],
-  "updated": "2026-12-10T00:33:10"
+  "likes": [
+    {
+      "id": "20261210-52c7e5-claude",
+      "kind": "claude",
+      "name": "Crunch Time Claire",
+      "bread": "baguette",
+      "ingredients": [
+        "bacon",
+        "truffle shuffle",
+        "avocado",
+        "jalapeno",
+        "romaine",
+        "quince paste",
+        "harissa"
+      ],
+      "note": "Claire loves creamy, fatty and crunchy, so the sandwich starts with a crisp baguette and layers on smoky bacon, truffle shuffle and avocado for richness. Jalapeno and harissa bring the heat she likes, while romaine adds extra crunch. Quince paste, one of her favorites, gives a touch of sweetness and acidity to cut the fat. Bacon with truffle cheese and quince on a baguette is a less obvious take on her usual ham-and-ciabatta order, which suits her middle-of-the-road adventurousness.",
+      "profile": {
+        "salty": 3.0,
+        "sweet": 5.0,
+        "acidic": 2.0,
+        "spicy": 9.0,
+        "umami": 7.0,
+        "fatty": 9.0,
+        "crunchy": 9.0,
+        "creamy": 9.0
+      },
+      "liked_at": "2026-12-10T00:33:18"
+    }
+  ],
+  "updated": "2026-12-10T00:33:18"
 }
