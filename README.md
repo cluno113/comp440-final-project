@@ -9,4 +9,4 @@ COMP 440 (Collective Intelligence) final project, Macalester College: **🥪 Sur
 | [`surprise_sandwich/`](surprise_sandwich/) | The project: app, data, prompts, analysis scripts, figures and the web prototype. Start with its [README](surprise_sandwich/README.md) |
 | [`archive/`](archive/) | An older snapshot of the project, kept for reference |
 
-For the full breakdown, go check out the README File under our "Surprise Sandwich" tab!
+For the full breakdown, go check out the README File under our "surprise_sandwich" tab!
