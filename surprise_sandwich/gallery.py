@@ -78,18 +78,6 @@ def prepare_photo(data):
     return out.getvalue()
 
 
-def _get(path):
-    """(bytes, sha) of a file on the branch, or (None, None) if it doesn't exist."""
-    r = requests.get(f"{API}/{path}", params={"ref": BRANCH}, headers=_headers(), timeout=30)
-    if r.status_code == 401:   # a bad token shouldn't block reading a public repo
-        r = requests.get(f"{API}/{path}", params={"ref": BRANCH}, headers=_headers(auth=False), timeout=30)
-    if r.status_code == 404:
-        return None, None
-    r.raise_for_status()
-    body = r.json()
-    return base64.b64decode(body["content"]), body["sha"]
-
-
 def _put(path, data, message, sha=None):
     """Create a file, or replace it when given the sha of the version being replaced."""
     body = {"message": message, "branch": BRANCH, "content": base64.b64encode(data).decode()}
