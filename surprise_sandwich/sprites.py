@@ -198,15 +198,16 @@ def icon_uri(name, category=None):
     return _uri(_svg(len(grid[0]), len(grid), _rects(grid, color(name))))
 
 
-# Streamlit strips width/style attributes from HTML in st.markdown, so sizes are CSS classes (w18, w36, ...)
-SIZES = (18, 36, 40, 120, 132, 160, 180)
+# Streamlit strips width/style attributes from HTML in st.markdown, so sizes are CSS classes (w24, w48, ...).
+# Each is a whole multiple of the art's grid (icons are 12 pixels wide, sandwiches 20), so every pixel is the same size.
+SIZES = (24, 48, 60, 160, 180, 240)
 
 
 def size_css():
     return "".join(f"img.w{n}{{width:{n}px;height:auto}}" for n in SIZES)
 
 
-def icon(name, size=40, category=None, cls="sprite"):
+def icon(name, size=48, category=None, cls="sprite"):
     return f'<img class="{cls} w{size}" src="{icon_uri(name, category)}" alt="">'
 
 
