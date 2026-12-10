@@ -1,0 +1,69 @@
+{
+  "name": "The class",
+  "slug": "the-class",
+  "base": {
+    "salty": 8.0,
+    "sweet": 6.0,
+    "acidic": 1.0,
+    "spicy": 1.0,
+    "umami": 6.0,
+    "fatty": 3.0,
+    "crunchy": 7.0,
+    "creamy": 10.0
+  },
+  "rounds": 1,
+  "ing_ratings": {
+    "ciabatta": {
+      "salty": 0,
+      "sweet": 0,
+      "acidic": 0,
+      "spicy": 0,
+      "umami": 0,
+      "fatty": 0,
+      "crunchy": 5,
+      "creamy": 0
+    },
+    "prosciutto": {
+      "salty": 9,
+      "sweet": 1,
+      "acidic": 0,
+      "spicy": 0,
+      "umami": 6,
+      "fatty": 3,
+      "crunchy": 0,
+      "creamy": 0
+    },
+    "double-cream brie": {
+      "salty": 1,
+      "sweet": 1,
+      "acidic": 0,
+      "spicy": 0,
+      "umami": 0,
+      "fatty": 2,
+      "crunchy": 0,
+      "creamy": 10
+    },
+    "fig jam": {
+      "salty": 0,
+      "sweet": 9,
+      "acidic": 0,
+      "spicy": 0,
+      "umami": 0,
+      "fatty": 0,
+      "crunchy": 0,
+      "creamy": 0
+    },
+    "arugula": {
+      "salty": 0,
+      "sweet": 0,
+      "acidic": 1,
+      "spicy": 0,
+      "umami": 0,
+      "fatty": 0,
+      "crunchy": 9,
+      "creamy": 0
+    }
+  },
+  "likes": [],
+  "updated": "2026-12-10T13:11:55"
+}
