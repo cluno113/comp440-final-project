@@ -199,7 +199,7 @@ def icon_uri(name, category=None):
 
 
 # Streamlit strips width/style attributes from HTML in st.markdown, so sizes are CSS classes (w18, w36, ...)
-SIZES = (18, 36, 40, 60, 120, 132, 160, 240)
+SIZES = (18, 36, 40, 84, 120, 132, 160, 240)
 
 
 def size_css():
